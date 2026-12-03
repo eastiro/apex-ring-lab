@@ -548,7 +548,7 @@ function computePrediction() {
 
 /* weighted mean displacement from the last placed centre to the target */
 function computeTrajectory() {
-  if (!S.matches.length || !S.placed.length) { S.traj = null; return; }
+  if (!S.matches.length || !S.placed.length || S.placed.length >= 5) { S.traj = null; return; }
   const last = S.placed[S.placed.length - 1];
   let sx = 0, sy = 0, n = 0;
   for (const { m, sim } of S.matches) {

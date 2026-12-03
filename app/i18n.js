@@ -220,6 +220,10 @@
     'ml.peak.label':    ['#{n} {name} {p}%', '#{n} {name} {p}%'],
     'ml.peak.noname':   ['#{n} 野区 {p}%', '#{n} Open {p}%'],
     'ml.peak.note':     ['', ''],
+    'ml.r5.locked':     ['已锁定 · R5 正中心', 'Locked · R5 centre'],
+    'ml.r5.pill':       ['终圈已锁定（R5 正中心）', 'Final locked (R5 centre)'],
+    'ml.r5.note':       ['第 5 圈确定后，第 6 圈固定向第 5 圈正中心缩死，不再随机偏移。',
+                         'Once Ring 5 is set, Ring 6 always collapses to its exact centre.'],
 
     /* ---- ring quiz page (app/quiz.html) ---- */
     'qz.h1':            ['猜圈训练', 'Ring Quiz'],

@@ -139,7 +139,36 @@
     while (st.pending) { st.pending = false; await run(S); }
   }
 
+  function lockedR5(S) {
+    const cur = S.placed[S.placed.length - 1];
+    const ps = (S.data && S.data.maps && S.data.maps[S.map]) ? S.data.maps[S.map].pois : [];
+    const d = ps.find(p => p.polygon && pointInPoly(cur.x, cur.y, p.polygon)) || null;
+    const pois = d ? [{ id: d.id, name: d.name, name_zh: d.name_zh, x: d.x, y: d.y, p: 100 }] : [];
+    return {
+      ok: true, engine: 'physics', locked: true, latency_ms: 0,
+      map: S.map, target: S.predTarget, level: S.placed.length,
+      ring: { x: cur.x, y: cur.y, r: cur.r },
+      sectors: SECT.map((sid, i) => ({ id: sid, p: i === 0 ? 100 : 0 })),
+      quadrants: QUAD.map(qid => ({ id: qid, p: 25 })),
+      pois, unassigned: d ? 0 : 100,
+      peaks: [{ x: cur.x, y: cur.y, p: 100, local: 100, localR: cur.r,
+                inPoi: !!d, poi: d ? d.name : null, poi_zh: d ? d.name_zh : null }],
+      contours: { p50: [], p80: [] },
+      physics: { sum: 1, legalCells: 1 },
+    };
+  }
+
   async function run(S) {
+    if (!S.placed.length) { st.pred = null; S.pred = null; renderPanel(S); paintStatus(); return; }
+    if (S.placed.length >= 5) {
+      st.pred = lockedR5(S);
+      st.pred.seq = ++st.seq;
+      st.lastMs = 0;
+      S.pred = st.pred;
+      paintStatus();
+      renderPanel(S);
+      return;
+    }
     if (st.online === false) {                 // known offline: never wait on a dead port
       st.pred = S.placed.length ? fallback(S) : null;
       if (st.pred) st.pred.seq = ++st.seq;
@@ -149,7 +178,6 @@
       renderPanel(S);
       return;
     }
-    if (!S.placed.length) { st.pred = null; S.pred = null; renderPanel(S); paintStatus(); return; }
     const body = {
       map: S.map,
       rings: S.placed.map(p => ({ level: p.level, x: p.x, y: p.y, r: p.r })),
@@ -436,6 +464,31 @@
     const c = toScreen(cur.x, cur.y);
     const R = cur.r * S.view.scale;
     if (R < 4) return;
+
+    if (pred.locked) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, 7);
+      ctx.fillStyle = 'rgba(255,107,53,.14)';
+      ctx.fill();
+      Stroke.circle(ctx, c.x, c.y, R, { color: 'rgba(255,255,255,.92)', width: 2.6, halo: true });
+      const s = 9;
+      ctx.strokeStyle = 'rgba(0,0,0,.78)'; ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(c.x - s, c.y); ctx.lineTo(c.x + s, c.y);
+      ctx.moveTo(c.x, c.y - s); ctx.lineTo(c.x, c.y + s);
+      ctx.stroke();
+      ctx.strokeStyle = '#ff6b35'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(c.x - s, c.y); ctx.lineTo(c.x + s, c.y);
+      ctx.moveTo(c.x, c.y - s); ctx.lineTo(c.x, c.y + s);
+      ctx.stroke();
+      Stroke.dot(ctx, c.x, c.y, 3.6, '#ff6b35', 1.8);
+      pill(ctx, c.x, c.y + R + 16, t('ml.r5.pill'),
+        '600 12px Inter,system-ui,sans-serif', '#ffd9c7', 'rgba(8,10,14,.92)');
+      ctx.restore();
+      return;
+    }
+
     const mode = st.mode;
 
     ctx.save();
@@ -779,6 +832,15 @@
       el.innerHTML = `<div class="empty">${t('ml.empty')}</div>`;
       const note = document.getElementById('probNote');
       if (note) note.textContent = '—';
+      return;
+    }
+    if (pred.locked) {
+      el.innerHTML = `<div class="empty" style="text-align:left;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt)">
+        <div style="font-weight:650;color:var(--accent);margin-bottom:4px">${esc(t('ml.r5.pill'))}</div>
+        <div style="color:var(--dim);font-size:12px;line-height:1.55">${esc(t('ml.r5.note'))}</div>
+      </div>`;
+      const note = document.getElementById('probNote');
+      if (note) note.textContent = t('ml.r5.locked');
       return;
     }
     const sec = {};
