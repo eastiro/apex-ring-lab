@@ -38,6 +38,7 @@
 
   const st = {
     online: null,          // null = unknown, true/false = probed
+    engine: null,          // 'server' | 'browser' | 'kde' | null
     health: null,
     pred: null,
     mode: 'sector9',
@@ -105,31 +106,37 @@
 
   /* ------------------------------------------------------------- network */
   async function probe() {
-    if (API === null) {
-      st.online = false;
-      st.health = null;
-      paintStatus();
-      return false;
+    if (API !== null) {
+      try {
+        const r = await fetch(API + '/api/health', { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        if (j && j.ok) {
+          st.health = j;
+          st.online = true;
+          st.engine = 'server';
+          st.err = null;
+          paintStatus();
+          return true;
+        }
+      } catch (e) { /* fall through to browser ML engine */ }
     }
-    try {
-      const r = await fetch(API + '/api/health', { cache: 'no-store' });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json();
-      st.health = j;
-      st.online = !!(j && j.ok);
-      if (st.online) st.err = null;
-    } catch (e) {
-      st.online = false;
-      st.health = null;
-      // keep probing in the background: local server or cold HF Space may wake up
-      if (!st.retry) {
-        st.retry = setTimeout(() => { st.retry = null; probe().then(() => {
-          if (st.online && st.lastS && st.lastS.placed && st.lastS.placed.length) request(st.lastS);
-        }); }, 20000);
+    if (global.MLBrowser && location.protocol !== 'file:') {
+      const ok = await global.MLBrowser.warmup(st.lastS ? st.lastS.map : null);
+      if (ok) {
+        st.online = true;
+        st.engine = 'browser';
+        st.health = { ok: true, engine: 'ml-browser' };
+        st.err = null;
+        paintStatus();
+        return true;
       }
     }
+    st.online = false;
+    st.engine = 'kde';
+    st.health = null;
     paintStatus();
-    return st.online;
+    return false;
   }
 
   async function request(S) {
@@ -169,7 +176,7 @@
       renderPanel(S);
       return;
     }
-    if (st.online === false) {                 // known offline: never wait on a dead port
+    if (st.online === false && st.engine === 'kde') {
       st.pred = S.placed.length ? fallback(S) : null;
       if (st.pred) st.pred.seq = ++st.seq;
       st.lastMs = st.pred ? st.pred.latency_ms : null;
@@ -178,22 +185,41 @@
       renderPanel(S);
       return;
     }
-    const body = {
-      map: S.map,
-      rings: S.placed.map(p => ({ level: p.level, x: p.x, y: p.y, r: p.r })),
-      target: S.predTarget,
-    };
     const seq = ++st.seq;
     st.busy = true;
     try {
-      const r = await fetch(API + '/api/predict', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const j = await r.json();
-      if (seq !== st.seq) return;
-      if (!j || j.ok === false) throw new Error(j && j.error || 'bad response');
+      let j = null;
+      if (st.engine === 'browser' || (API === null && global.MLBrowser && location.protocol !== 'file:')) {
+        j = await global.MLBrowser.predict(S);
+        if (seq !== st.seq) return;
+        if (!j || j.ok === false) throw new Error('browser ml failed');
+        st.engine = 'browser';
+      } else {
+        const body = {
+          map: S.map,
+          rings: S.placed.map(p => ({ level: p.level, x: p.x, y: p.y, r: p.r })),
+          target: S.predTarget,
+        };
+        try {
+          const r = await fetch(API + '/api/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          j = await r.json();
+          if (seq !== st.seq) return;
+          if (!j || j.ok === false) throw new Error(j && j.error || 'bad response');
+          st.engine = 'server';
+        } catch (netErr) {
+          if (global.MLBrowser && location.protocol !== 'file:') {
+            j = await global.MLBrowser.predict(S);
+            if (seq !== st.seq) return;
+            st.engine = 'browser';
+          } else {
+            throw netErr;
+          }
+        }
+      }
       j.seq = seq;
       st.online = true;
       st.pred = j;
@@ -202,6 +228,7 @@
     } catch (e) {
       if (seq !== st.seq) return;
       st.online = false;
+      st.engine = 'kde';
       st.err = String(e.message || e);
       st.pred = fallback(S);
       if (st.pred) st.pred.seq = seq;
@@ -1189,6 +1216,7 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') closeEval();
     });
+    st.lastS = S;
     probe().then(ok => { if (ok && S.placed.length) request(S); });
   }
 
