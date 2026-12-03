@@ -196,7 +196,7 @@
     'ml.panelNote':     ['最高 {top} {p}%', 'Top {top} {p}%'],
     'ml.empty':         ['放圈后显示概率', 'Place a ring to predict'],
     'ml.online':        ['ML 在线', 'ML online'],
-    'ml.offline':       ['离线模式', 'Offline'],
+    'ml.offline':       ['轻量预测', 'Lite model'],
     'ml.probing':       ['连接模型…', 'Connecting…'],
     'ml.eval.btn':      ['评测成绩单', 'Scorecard'],
     'ml.eval.title':    ['模型评测成绩单', 'Model scorecard'],

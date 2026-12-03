@@ -19,4 +19,4 @@ ENV HOST=0.0.0.0
 ENV PORT=7860
 EXPOSE 7860
 
-CMD ["python", "server.py", "--host", "0.0.0.0", "--port", "7860", "--no-open"]
+CMD ["python", "server.py", "--host", "0.0.0.0", "--no-open"]
