@@ -1,0 +1,112 @@
+/* =========================================================
+   Shared shell chrome — top bar, mode nav, language switch.
+   4 disciplined font sizes only: 12px / 13px / 15px / 18px.
+   Flat dark surfaces, no blur, no glow, nested radius = outer - padding.
+   ========================================================= */
+:root{
+  --shell-h:48px;
+  --bg:#090b0f; --panel:#11141b; --panel2:#171b24; --panel3:#0c0e13;
+  --line:#242938; --line2:#1c212e;
+  --txt:#e8ecf5; --dim:#8f98ad; --accent:#ff6b35; --accent2:#4ea8ff;
+  --ok:#38d39f; --warn:#ffb020;
+  --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-lg:18px;
+}
+.shellbar{
+  display:flex; align-items:center; gap:14px;
+  height:var(--shell-h); padding:0 16px;
+  background:var(--panel); border-bottom:1px solid var(--line);
+  flex:0 0 auto; position:relative; z-index:20;
+}
+.shell-brand{display:flex; align-items:center; gap:8px; min-width:0; flex:0 1 auto}
+.shell-logo{
+  width:12px; height:12px; border-radius:3px; flex:0 0 auto;
+  background:var(--accent);
+}
+.shell-title{
+  font-size:var(--fs-md); font-weight:650; white-space:nowrap;
+  display:flex; align-items:baseline; gap:6px; color:var(--txt);
+}
+
+.shell-nav{
+  display:flex; gap:3px; background:var(--panel3); padding:3px;
+  border-radius:8px; border:1px solid var(--line); flex:0 0 auto;
+}
+.shell-nav a{
+  font-size:var(--fs-sm); color:var(--dim); text-decoration:none;
+  padding:5px 12px; border-radius:5px; white-space:nowrap; transition:background .1s, color .1s;
+}
+.shell-nav a:hover{color:var(--txt); background:var(--panel2)}
+.shell-nav a.on{background:var(--accent); color:#160700; font-weight:650}
+
+.shell-scope{
+  font-size:var(--fs-xs); color:var(--dim); margin-left:auto;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;
+  font-variant-numeric:tabular-nums;
+}
+.shell-scope b{color:#b6bfd4; font-weight:600}
+
+.shell-lang{
+  display:flex; gap:2px; background:var(--panel3); border:1px solid var(--line);
+  border-radius:8px; padding:3px; flex:0 0 auto;
+}
+.shell-lang button{
+  font:inherit; font-size:var(--fs-xs); line-height:1.2; border:0; cursor:pointer;
+  background:transparent; color:var(--dim); padding:4px 9px; border-radius:5px;
+  transition:background .1s, color .1s; white-space:nowrap;
+}
+.shell-lang button:hover{color:var(--txt)}
+.shell-lang button.on{background:var(--panel2); color:var(--txt); font-weight:650}
+
+@media (max-width:900px){
+  :root{--shell-h:44px}
+  .shellbar{gap:8px; padding:0 10px; flex-wrap:nowrap}
+  .shell-title{font-size:var(--fs-sm)}
+  .shell-nav{padding:2px; border-radius:7px}
+  .shell-nav a{font-size:var(--fs-xs); padding:4px 9px; border-radius:5px}
+  .shell-scope{display:none}
+  .shell-lang{padding:2px; border-radius:7px}
+  .shell-lang button{font-size:var(--fs-xs); padding:4px 7px; border-radius:5px}
+}
+@media (max-width:600px){
+  /* three nav entries + the language switch must both fit a 390 px phone:
+     the nav becomes the shrinkable part and scrolls on its own instead of
+     pushing the document wider than the viewport */
+  .shellbar{gap:6px; padding:0 8px}
+  .shell-nav{flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; padding:2px; gap:2px}
+  .shell-nav::-webkit-scrollbar{display:none}
+  .shell-nav a{padding:4px 7px}
+}
+@media (max-width:480px){
+  .shell-title{display:none}
+}
+
+/* ---------------- replay play controls (shared) ---------------- */
+.rb-play{display:flex; align-items:center; gap:6px; margin-top:8px}
+.rb-p{
+  flex:0 0 auto; font:inherit; font-size:var(--fs-xs); padding:5px 10px; border-radius:6px;
+  background:var(--accent); border:1px solid var(--accent); color:#160700;
+  font-weight:650; cursor:pointer; white-space:nowrap;
+}
+.rb-p:hover{filter:brightness(1.06)}
+.rb-p.ghost{
+  background:var(--panel2); border-color:var(--line); color:var(--dim); font-weight:500;
+}
+.rb-p.ghost:hover{border-color:#3a4258; color:var(--txt)}
+.rb-p:disabled{opacity:.35; cursor:not-allowed}
+.rb-seek{
+  flex:1 1 auto; min-width:60px; height:4px; -webkit-appearance:none; appearance:none;
+  background:linear-gradient(90deg,var(--accent) 0 var(--p,100%),#2b3146 var(--p,100%) 100%);
+  border-radius:2px; outline:none; cursor:pointer;
+}
+.rb-seek::-webkit-slider-thumb{
+  -webkit-appearance:none; width:12px; height:12px; border-radius:50%;
+  background:#fff; border:2px solid var(--accent); cursor:grab;
+}
+.rb-seek::-moz-range-thumb{
+  width:10px; height:10px; border-radius:50%; background:#fff;
+  border:2px solid var(--accent); cursor:grab;
+}
+@media (max-width:900px){
+  .rb-p{padding:4px 8px}
+  .rb-seek{min-width:44px}
+}

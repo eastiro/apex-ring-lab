@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALGS 全图总览 · Ring Overview</title>
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="overview.css">
+</head>
+<body>
+
+<header class="shellbar">
+  <div class="shell-brand">
+    <div class="shell-logo"></div>
+    <div class="shell-title">ALGS <span data-i18n="brand.name"></span></div>
+  </div>
+  <nav class="shell-nav">
+    <a href="index.html" class="on" data-i18n="nav.overview"></a>
+    <a href="scout.html" data-nav="scout" data-i18n="nav.scout"></a>
+    <a href="quiz.html" data-nav="quiz" data-i18n="nav.quiz"></a>
+  </nav>
+  <div class="shell-scope" id="scopeLine"></div>
+  <div class="shell-lang" id="langSw">
+    <button data-lang="zh">中文</button>
+    <button data-lang="en">EN</button>
+  </div>
+</header>
+
+<div class="filterbar">
+  <div class="fgroup">
+    <label data-i18n="map.label"></label>
+    <div class="chips" id="mapChips"></div>
+  </div>
+  <div class="fgroup">
+    <label data-i18n="level.label"></label>
+    <div class="chips" id="ringChips"></div>
+  </div>
+  <div class="fgroup">
+    <label data-i18n="stage.label"></label>
+    <div class="chips" id="stageChips"></div>
+  </div>
+  <div class="fgroup">
+    <label data-i18n="region.label"></label>
+    <div class="chips" id="regChips"></div>
+  </div>
+  <div class="fgroup">
+    <label data-i18n="view.label"></label>
+    <div class="chips" id="viewChips"></div>
+  </div>
+  <div class="fgroup">
+    <div class="chips" id="layerChips"></div>
+  </div>
+</div>
+
+<main>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div class="legend" id="legend"></div>
+
+    <div class="scaleCard" id="scaleCard">
+      <div class="sc-t" data-i18n="ov.scale.title"></div>
+      <svg id="scSvg" viewBox="0 0 120 120" aria-hidden="true"></svg>
+      <div class="sc-f" data-i18n-html="ov.scale.foot"></div>
+    </div>
+
+    <div class="hint" data-i18n="ov.hint"></div>
+    <div class="tip" id="tip"></div>
+    <div class="lockbar" id="lockBar"></div>
+
+    <div class="emptyov" id="emptyov">
+      <div class="a" id="emptyA"></div>
+      <div class="b" id="emptyB"></div>
+    </div>
+
+    <div class="replaybar" id="replayBar">
+      <div class="rb-head">
+        <div class="rb-title"><span data-i18n="scout.replayTitle"></span><span data-i18n="scout.replayHint"></span></div>
+        <button class="rb-x" id="rbClose" aria-label="close">×</button>
+      </div>
+      <div class="rb-info" id="rbInfo"></div>
+      <div class="rb-now" id="rbNow" hidden></div>
+      <div class="rb-play" id="rbPlay">
+        <button id="rbBtnPlay" class="rb-p"></button>
+        <button id="rbBtnStep" class="rb-p ghost"></button>
+        <button id="rbBtnReset" class="rb-p ghost"></button>
+        <input id="rbSeek" class="rb-seek" type="range" min="0" max="1000" value="1000" step="1" aria-label="seek">
+      </div>
+      <div class="rb-steps" id="rbSteps"></div>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <div class="stats" id="stats"></div>
+
+    <div class="sec cond" id="condSec" hidden>
+      <h4><span id="condTitle" data-i18n="ov.cond.title"></span><span class="v" id="condNote">—</span></h4>
+      <div class="back-seg" id="backSeg" hidden></div>
+      <div class="cond-sub" id="condSub"></div>
+      <div class="clist" id="condList"></div>
+    </div>
+
+    <div class="sec">
+      <h4><span data-i18n="ov.poiFreq"></span><span class="v" id="poiNote">—</span></h4>
+      <div class="plist" id="poiList"></div>
+    </div>
+  </aside>
+</main>
+
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="stroke.js"></script>
+<script src="overview.js"></script>
+</body>
+</html>

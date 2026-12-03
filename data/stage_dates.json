@@ -1,0 +1,64 @@
+{
+ "Y4-Split2|ALGS-Championships|Global": {
+  "n_games": 69,
+  "dates": [
+   "2025-05-24",
+   "2025-06-05",
+   "2025-10-20",
+   "2026-02-15",
+   "2026-03-01",
+   "2026-03-20",
+   "2026-11-04"
+  ]
+ },
+ "Y5-Split1|ALGS-Playoffs|Global": {
+  "n_games": 0,
+  "dates": []
+ },
+ "Y5-Split2|ALGS-Championships|Global": {
+  "n_games": 63,
+  "dates": [
+   "2026-01-15",
+   "2026-01-16",
+   "2026-01-17",
+   "2026-01-18",
+   "2026-04-13",
+   "2026-05-20"
+  ]
+ },
+ "Y5-Split2|ALGS-Playoffs|Global": {
+  "n_games": 0,
+  "dates": []
+ },
+ "Y6-Split1|ALGS-Playoffs|Global": {
+  "n_games": 56,
+  "dates": [
+   "2026-07-07",
+   "2026-07-08",
+   "2026-07-09",
+   "2026-07-10",
+   "2026-11-04"
+  ]
+ },
+ "Y6-Split2|ALGS-Playoffs|Global": {
+  "n_games": 63,
+  "dates": [
+   "2026-10-30",
+   "2026-10-31",
+   "2026-11-01",
+   "2026-11-02"
+  ]
+ },
+ "Y6-Split2|ALGS-Championships|Global": {
+  "n_games": 0,
+  "dates": []
+ },
+ "Y6-Split2|Pro-League|NA": {
+  "n_games": 64,
+  "dates": []
+ },
+ "Y6-Split1|Pro-League|NA": {
+  "n_games": 62,
+  "dates": []
+ }
+}

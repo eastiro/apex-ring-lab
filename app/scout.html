@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALGS 实时探圈 · Zone Scouting</title>
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="shellbar">
+  <div class="shell-brand">
+    <div class="shell-logo"></div>
+    <div class="shell-title">ALGS <span data-i18n="brand.name"></span></div>
+  </div>
+  <nav class="shell-nav">
+    <a href="index.html" data-nav="overview" data-i18n="nav.overview"></a>
+    <a href="scout.html" class="on" data-i18n="nav.scout"></a>
+    <a href="quiz.html" data-nav="quiz" data-i18n="nav.quiz"></a>
+  </nav>
+  <div class="shell-scope" id="scopeLine"></div>
+  <div class="shell-lang" id="langSw">
+    <button data-lang="zh">中文</button>
+    <button data-lang="en">EN</button>
+  </div>
+</header>
+
+<div id="app">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div class="hud" id="mapChips"></div>
+    <div class="tip">
+      <span data-i18n="scout.hint"></span><br>
+      <span data-i18n="scout.hintDrag"></span>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="cursorPos">—</div>
+
+    <div class="replaybar" id="replayBar">
+      <div class="rb-head">
+        <div class="rb-title"><span data-i18n="scout.replayTitle"></span><span data-i18n="scout.replayHint"></span></div>
+        <button class="rb-x" id="rbClose" aria-label="close">×</button>
+      </div>
+      <div class="rb-info" id="rbInfo"></div>
+      <div class="rb-play" id="rbPlay">
+        <button id="rbBtnPlay" class="rb-p"></button>
+        <button id="rbBtnStep" class="rb-p ghost"></button>
+        <button id="rbBtnReset" class="rb-p ghost"></button>
+        <input id="rbSeek" class="rb-seek" type="range" min="0" max="1000" value="1000" step="1" aria-label="seek">
+      </div>
+      <div class="rb-steps" id="rbSteps"></div>
+    </div>
+  </div>
+
+  <div id="panel">
+    <div class="ph">
+      <h1 data-i18n="scout.h1"></h1>
+      <p id="srcLine" data-i18n="loading"></p>
+      <div class="mlrow">
+        <span class="mlstat wait" id="mlStatus"></span>
+        <button class="btn sm ghost" id="btnEval" data-i18n="ml.eval.btn"></button>
+      </div>
+    </div>
+    <div class="pbody">
+
+      <div class="sec">
+        <h4><span data-i18n="scout.place"></span><span class="v" id="placedInfo">—</span></h4>
+        <div class="row lv5" id="levelRow">
+          <button class="btn" data-lvl="1"></button>
+          <button class="btn" data-lvl="2"></button>
+          <button class="btn" data-lvl="3"></button>
+          <button class="btn" data-lvl="4"></button>
+          <button class="btn" data-lvl="5"></button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button class="btn sm" id="btnUndo" data-i18n="undo"></button>
+          <button class="btn sm" id="btnClear" data-i18n="clear"></button>
+          <button class="btn sm" id="btnFit" data-i18n="reset"></button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="ml.prob.title"></span><span class="v" id="probNote">—</span></h4>
+        <div class="seg mode" id="probSeg">
+          <button data-mode="sector9" class="on" data-i18n="ml.mode.sector9"></button>
+          <button data-mode="quad4" data-i18n="ml.mode.quad4"></button>
+          <button data-mode="cloud" data-i18n="ml.mode.cloud"></button>
+          <button data-mode="poi" data-i18n="ml.mode.poi"></button>
+        </div>
+        <div id="sectorBoard" class="sboard"></div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="scout.layers"></span></h4>
+        <div class="tgs">
+          <button class="tg on" id="tgPoi" data-i18n="scout.poiNames"></button>
+          <button class="tg on" id="tgPoly" data-i18n="scout.poiPolys"></button>
+          <button class="tg on" id="tgHeat" data-i18n="scout.heat"></button>
+          <button class="tg" id="tgBlind" data-i18n="scout.blind"></button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="scout.filter"></span><span class="v" id="poolNote">—</span></h4>
+        <div class="chips sm" id="stageChips"></div>
+        <div class="chips sm" id="regChips" style="margin-top:5px"></div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="scout.target"></span></h4>
+        <div class="seg" id="targetSeg">
+          <button data-target="final" class="on" data-i18n="scout.target.final"></button>
+          <button data-target="next" data-i18n="scout.target.next"></button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="scout.tol"></span><span class="v" id="tolVal">60%</span></h4>
+        <input type="range" id="tol" min="10" max="100" value="60">
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="scout.pred"></span><span class="v" id="predRing">—</span></h4>
+        <div class="plist" id="predList"></div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="scout.matches"></span><span class="v" id="matchCount">0</span></h4>
+        <div class="mlist" id="matchList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="evalmodal" id="evalModal"></div>
+
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="stroke.js"></script>
+<script src="ml_eval.js"></script>
+<script src="config.js"></script>
+<script src="ml.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

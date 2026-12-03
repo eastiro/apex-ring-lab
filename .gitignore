@@ -1,0 +1,23 @@
+# Large raw dumps, browser caches & QA artifacts (not needed for runtime or deployment)
+raw/
+recon/
+reports/
+assets/maps/*.png
+prof.out
+app/nohup.out
+
+# QA scratch logs & captures
+scripts/_tmp/
+scripts/_tmp_*
+scripts/qa/*.log
+scripts/qa/*.png
+scripts/qa/*.json
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.DS_Store
+Thumbs.db

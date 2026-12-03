@@ -1,0 +1,1202 @@
+[
+ {
+  "match_id": "033dce2f43010ee9159f1950b2fce060",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "0c122d50cac9f148f235aa51fa80b730",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "04b04829a8980e17ba699f4210814cf4",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "01dcd5ffab05a7b17def43dc3e4a01cc",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "12fc5669de8f0095d6b881ed6462ff20",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "1343169cac63d564b1df4b80e16f4446",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "05aae227c7d364e2090d3fdf4c8e129e",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "02bb9ee3364bbf7940a99d557327df7c",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #7",
+  "has_guessr": true
+ },
+ {
+  "match_id": "22a9dcdfe67fc959474c109f63cf869d",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": true
+ },
+ {
+  "match_id": "31ec19297e16642d80c005226cb1f10f",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "12fad1167fff31940dd2e7cf4f530efa",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "0f5528184bb0e9b24f29e8584f77a116",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "22b72a5e0286a81e2c4be1aa73c33d82",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "3f2f5bdd0761227797cc8a0b3f31e154",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "15c40892505516adeeb3d850d644ec82",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "116534ddf02a6c0f601f330730ea9c15",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "28cace937373da86892c46b7a13f28b0",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #7",
+  "has_guessr": true
+ },
+ {
+  "match_id": "53e58cdf119ae7df219542c43edba8e3",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "3c125a081afd53edb003f3189520510c",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "1264d377285b292f44542206bb5dcc68",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "3d673dd603b68fe89fc0cd5de191f2ee",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "5475119ffb36659eb2d96e307d4c344c",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": true
+ },
+ {
+  "match_id": "48025cc3fe42c993d93b125961db7c13",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "310a23b6d54b8838062889098f57887e",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "42c64a07f9ba3c490e3bfa27e293c1a0",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "609a6626eb7813c0a0e1de8ec902cfae",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "554529c11bb3a53fc00bdee4f41f1af6",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "3176c64ffec7aaf46b05a1bbae907a57",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "4d9e1e8cdc26d730341e0ad9e35b82c7",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "6da18ae5fbca6b40fc15cd868dd21276",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #7",
+  "has_guessr": true
+ },
+ {
+  "match_id": "5fd4b57548621147fd0a1e5bed11fd56",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": true
+ },
+ {
+  "match_id": "5012e39a3ab978679bb2248f78daf026",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "65b0bc82fa5dc7ac744f7728004dfcb3",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "91f4345156d3f4061bf9fa80ac57bc64",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "67f4e8dabc45843944527a44f0edba38",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "6b84320625600800954f2e508a3e7d67",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "7d1fa5e9f4fe7c0c86296d11987ed5cd",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "99c6fb4194f5d70ed78b03f481fe508f",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "7c7b8d789502213d45933beaef196a83",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "7de5c512d753514e12857158ebde732f",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "7f0b0f2e28967875bdd527cce5afbc6e",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "a3ed77dff1032283d9029fbf099e7053",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "890986c9fd047e2dcdd9fa0f02ec730d",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "8522f4e4675e565f3986e9d06d5bf903",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "97927d2cef897fe2d790ae1475b51d83",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "a5e2691f28f24a4e7103fa9f429ff0ee",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "944526a0cad499d09bf33b8e210b6d42",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "911240c1d27102ee7a8a0073dd4f0a20",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "a34810dee5eaabce59f19ab1183a695a",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "bd39260fc594b7eeaeaa90d153e793eb",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "9c16dac070336400572ab43f6c518d86",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "a93db47ca28ab3354171dbd07aa42f11",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "aba4d8b8d01bd320f2723c4322367975",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "c01ded05124ba09b086cb43608e1b1bb",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "9cb2a366bc0e24941cd289c11ecbaf24",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "b74887d1e045fb32a2d51bb4a3b99d04",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "b29800daaa59f68f6ec3eaf8adf7445a",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "c73fdbcde12e484f8f96051d4a6760ac",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "a61a4c59e134ca22edef46ff105ca1d3",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": true
+ },
+ {
+  "match_id": "dabeb151dd8e87368564674e290b06cf",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": true
+ },
+ {
+  "match_id": "c34c13b192bdaca4aceb3a964a0a0947",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "d17f3165fe58982be070eb16cfb8365f",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "a6b678251a4b63dd9ee6002e5cd8845a",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "dfa65f813187c5c0addf934eb75973f4",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": true
+ },
+ {
+  "match_id": "c57a797e068cc19666a8b7d9d7833165",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "ef4afd3fb27cc9b9f13412e315b70bb9",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "af7f853508539417f998989979cd4570",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "e3c2bea5356f6b419e3d9e9df59fc140",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "e09209f519f2c87bb49d0f335df92889",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": true
+ },
+ {
+  "match_id": "f6f14a291cf7203c62deefa32d921598",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": true
+ },
+ {
+  "match_id": "c65c91a8c32e9fd9cc677157840bc42f",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": true
+ },
+ {
+  "match_id": "e772d40fe5e3845593cdbf8ef9a3a338",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "e23e4837586d9b09b09e7eebb4173179",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "01470c2c90e49b30166caa9bd2ca5087",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "cdd1bdbdd7bcfc943ce683f16874422a",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": true
+ },
+ {
+  "match_id": "ee9b39bc7a7af7da7758e9025bcb18d9",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": true
+ },
+ {
+  "match_id": "e4b20efc5a74e7c24d98493ebe9d61c9",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": true
+ },
+ {
+  "match_id": "0d11b567b862ae1dfacec1a717a98965",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": false
+ },
+ {
+  "match_id": "f6c0792f6e2f3a3e6c0931a421b68430",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": true
+ },
+ {
+  "match_id": "fb76a900f25796ef1a390790aae1eca0",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": true
+ },
+ {
+  "match_id": "018d8efa04192f541e1842c929ee71c8",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "11cafeedf2af297f77a0209d1979787e",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ },
+ {
+  "match_id": "02bd53197a69bb717caa32be62fbd6d9",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "03ff20098db9d7d303d6b429b63a98d4",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "0833036fb4223a6a370e04f9f38165db",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "2ba1fc4f82a70fd5eacf40e154ec9220",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": false
+ },
+ {
+  "match_id": "04200bb7b0c89c1e4c5cd58cc2d43b95",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ },
+ {
+  "match_id": "06353dabcd673ff0e20b84cbb55ea092",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "0a72e2670f86f5ae1f5250704aae5cb4",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "2c6b6b2fa7457705350b21faa9671ace",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "0c87c780a98d11004a0e49a10edd3022",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "06736297d93e5ae331efae981baf7309",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "1907eb0999071fc85b45e687424c5941",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "2d83534e1ce0e74c8329be01ed6dc6f2",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "14696c302701530f313d2cbcc8389674",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ },
+ {
+  "match_id": "0e9a6a5b693f2544b7886441147cc237",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "1ad92fc5d3f8e8a188d5c622e1f3740b",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "2dc2c18972ea07b123eeba23737a9314",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "1a8861b2a7c27e80ff8ce0b55cf826a9",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "1813129c57dc3869baba9541ba3e6876",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "1d60aa7eaf031ef65930fb68597201f4",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": false
+ },
+ {
+  "match_id": "2e3179ba23c79ebab91afc7331206892",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": false
+ },
+ {
+  "match_id": "20c46c1494126043297de59aa5e5c968",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "1add7eedcd7c8c4aa2c1533578ed3466",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "23c31b58e417ef6e32ebf8a76d8a867b",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": false
+ },
+ {
+  "match_id": "38334a280327e27a97e7291f0aab548f",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "29c807acb15b7cf0a83a339a0bdb4a21",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "257116caf383ecde781a8a9b338e4524",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": false
+ },
+ {
+  "match_id": "281d3a444dff18012a12e30393333284",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "395c53416f57b41d1df6a9b11b523359",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "325aa828b6927a93d40a84d90783222c",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "26a68f850e66b2f3fb49a2a85037ccc4",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "29115025764176e349acc39d96205414",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": false
+ },
+ {
+  "match_id": "3970e5f20a0d15c1ba7e2c8ba2b67e12",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "38eb3dce4a421d15ac6dd768dc42b52d",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": false
+ },
+ {
+  "match_id": "39578700e62f1fecf1bcd0d98db2f787",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "2e72b483147b17376fb8bc7ff6eca99d",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": false
+ },
+ {
+  "match_id": "421fb935c46cd9e19e34b1aea75c1b83",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": false
+ },
+ {
+  "match_id": "39a36f7bbdc1fd907e03a48cc401cff1",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": false
+ },
+ {
+  "match_id": "44010b94247f91145279d2e855010fdf",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": false
+ },
+ {
+  "match_id": "311872eb0c6db027d435ca8cd5409597",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ },
+ {
+  "match_id": "45696fc4e94dbffc043237a1991b7b11",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ },
+ {
+  "match_id": "4163e50ac8d0e54597b34d79360b8d2b",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "4ca4624fb108513cc2aa903990e88741",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": false
+ },
+ {
+  "match_id": "3a4e7476e75b7afa94ee9ef31577d74d",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "45b990f5f31174c901fde1726fd6c476",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ },
+ {
+  "match_id": "419eb4beaebf5c47135e2daaff98b707",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": false
+ },
+ {
+  "match_id": "52c9071341abd708c35dabc573da3259",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #6",
+  "has_guessr": false
+ },
+ {
+  "match_id": "492697a9e0bdafc186669a6c51a4716a",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "473651d641efcc0e7b7837bb91e1949b",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": false
+ },
+ {
+  "match_id": "429423a526f991e25bbd97c06ff793e6",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "535b8bbe87b038dfc1e705d6ba78284e",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ },
+ {
+  "match_id": "49e8e8870236f247380f1dbcd64d6592",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "4e0e652da32a1fde880c5da37a976401",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ },
+ {
+  "match_id": "4f0c73ad61e0e7839769bd03120a0c26",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "5c8809f75c521c4cb7dd075223f9ad6b",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "4beb51e5e22428a895dbc1f3a2b04bf7",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": false
+ },
+ {
+  "match_id": "5292cce4a38606484af70578dcc6d149",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "55abdfbd1740c800d47a3ba0d9c3d3ef",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": false
+ },
+ {
+  "match_id": "5db84f18548d720fa0abf0579a22c866",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ },
+ {
+  "match_id": "501c19325b14846103a5b25c7c1637f0",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "590cdf50cb33a0a50eda72a4c95672a8",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #1",
+  "has_guessr": false
+ },
+ {
+  "match_id": "593b134a398ec115e972f43f24464688",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "5efb155b95238a0980b28608d969ac29",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #10",
+  "has_guessr": false
+ },
+ {
+  "match_id": "556cc2cce1386a708849884a05417f76",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #4",
+  "has_guessr": false
+ },
+ {
+  "match_id": "60cc144735607323011afc32ce68da96",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "5a0e4463c3bfb7307281d1f149972f3d",
+  "region": "EMEA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #5",
+  "has_guessr": false
+ },
+ {
+  "match_id": "678ca82ac208b281332a3ad42eea77a2",
+  "region": "NA",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ },
+ {
+  "match_id": "5a981f37f4c80b9ec235c7dbc6a2dad6",
+  "region": "APAC_N",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #2",
+  "has_guessr": false
+ },
+ {
+  "match_id": "6dcfe4bb17ce143002db3943bfb2cad9",
+  "region": "APAC_S",
+  "day": "Finals",
+  "group": "Finals",
+  "title": "Game #3",
+  "has_guessr": false
+ }
+]

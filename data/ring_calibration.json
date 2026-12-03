@@ -1,0 +1,86 @@
+{
+ "generated_by": "scripts/calibrate_final.py",
+ "note": "k differs per map; each map has its own engine radius ladder",
+ "formula": "grid_x = 8192 + k*replay_x ; grid_y = 8192 - k*replay_y",
+ "maps": {
+  "mp_rr_district": {
+   "k_x": 0.190037736,
+   "b_x": 8192.0,
+   "k_y": -0.190037736,
+   "b_y": 8192.0,
+   "grid_r1": 5036,
+   "engine_r1_end": 26500,
+   "method": "k = grid_R1 / engine_R1_endRadius",
+   "grid_r1_versions": {
+    "5036": 51
+   },
+   "verified": true
+  },
+  "mp_rr_tropic_island_mu2": {
+   "k_x": 0.160451613,
+   "b_x": 8192.0,
+   "k_y": -0.160451613,
+   "b_y": 8192.0,
+   "grid_r1": 4974,
+   "engine_r1_end": 31000,
+   "method": "k = grid_R1 / engine_R1_endRadius",
+   "grid_r1_versions": {
+    "4974": 313,
+    "4894": 201
+   },
+   "verification": {
+    "games": 151,
+    "clean_games": 150,
+    "median_residual": 0.401,
+    "p95_residual": 0.604,
+    "outliers": [
+     "71e2fcc922d324f5baa66d29626398e1"
+    ]
+   },
+   "verified": true
+  },
+  "mp_rr_desertlands_hu": {
+   "k_x": 0.182075472,
+   "b_x": 8192.0,
+   "k_y": -0.182075472,
+   "b_y": 8192.0,
+   "grid_r1": 4825,
+   "engine_r1_end": 26500,
+   "method": "k = grid_R1 / engine_R1_endRadius",
+   "grid_r1_versions": {
+    "4825": 195
+   },
+   "verification": {
+    "games": 4,
+    "clean_games": 4,
+    "median_residual": 0.324,
+    "p95_residual": 0.779,
+    "outliers": []
+   },
+   "verified": true
+  },
+  "mp_rr_olympus_mu3": {
+   "k_x": 0.181,
+   "b_x": 9122.0,
+   "k_y": -0.181,
+   "b_y": 8292.0,
+   "grid_r1": 3982.0,
+   "engine_r1_end": 22000,
+   "method": "3-signal fit: R1-disc / final-ring containment on the island mask, 60-player trajectory density correlation, official-POI attribution",
+   "verified": true,
+   "verification": {
+    "matches": 134,
+    "final_rings": 134,
+    "track_points": 217613,
+    "final_ring_poi_pct": 64.18,
+    "final_ring_poi_pct_before": 55.22,
+    "final_ring_on_land_pct": 100.0,
+    "final_ring_on_land_pct_before": 91.04,
+    "r1_disc_over_void_pct": 11.96,
+    "r1_disc_over_void_pct_before": 19.02,
+    "trajectory_density_corr": 0.6909,
+    "placeholder_k": 0.190038
+   }
+  }
+ }
+}

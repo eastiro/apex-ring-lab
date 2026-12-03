@@ -1,0 +1,2403 @@
+{
+ "generated_by": "scripts/audit.py",
+ "generated_at_utc": "2026-12-01T08:30:21Z",
+ "source_file": "data/rings6.json",
+ "source_bytes": 1693957,
+ "source_sha256": "80827a625c7c26e4e17c3f61bf2aebb6464088d6c6f0bbc4fb6865a3b43bd018",
+ "source_generated_by": "scripts/build_rings6.py",
+ "coordinate_system": "apex_world_16384 (grid)",
+ "ring_semantics": "rings[i] = settled circle after that zone closed (endCenter/endRadius mapped through the per-map k)",
+ "total_matches": 942,
+ "total_ring_records": 5491,
+ "indexed_games": 957,
+ "raw_payloads": 947,
+ "distinct_winners": 285,
+ "date_range": {
+  "min": "2026-04-04",
+  "max": "2026-11-23",
+  "match_days": 60
+ },
+ "by_month": {
+  "2026-04": 113,
+  "2026-05": 90,
+  "2026-06": 37,
+  "2026-07": 163,
+  "2026-08": 216,
+  "2026-09": 105,
+  "2026-10": 48,
+  "2026-11": 170
+ },
+ "duration_s": {
+  "median": 1179.0,
+  "mean": 1173.0,
+  "min": 980,
+  "max": 2042
+ },
+ "by_map": {
+  "Storm Point": 322,
+  "E-District": 306,
+  "World's Edge": 181,
+  "Olympus": 133
+ },
+ "by_map_code": {
+  "mp_rr_tropic_island_mu2": 322,
+  "mp_rr_district": 306,
+  "mp_rr_desertlands_hu": 181,
+  "mp_rr_olympus_mu3": 133
+ },
+ "by_region": {
+  "APAC_N": 209,
+  "NA": 209,
+  "EMEA": 206,
+  "APAC_S": 199,
+  "Global": 119
+ },
+ "by_league": {
+  "Pro-League": 489,
+  "LCQ": 155,
+  "ALGS-Playoffs": 119,
+  "PLQ": 107,
+  "ENC-Qualifiers": 72
+ },
+ "by_split": {
+  "Y6-Split2": 646,
+  "Y6-Split1": 296
+ },
+ "by_day": {
+  "Finals": 680,
+  "Day2": 155,
+  "Day3": 107
+ },
+ "by_max_ring": {
+  "4": 3,
+  "5": 155,
+  "6": 784
+ },
+ "max_ring_analysis": {
+  "R4": {
+   "matches": 3,
+   "pct_of_dataset": 0.3,
+   "duration_median_s": 1009,
+   "last_ring_t_end_median_s": 948,
+   "by_map": {
+    "Storm Point": 3
+   },
+   "last_ring_closed_before_match_end": 3
+  },
+  "R5": {
+   "matches": 155,
+   "pct_of_dataset": 16.5,
+   "duration_median_s": 1081,
+   "last_ring_t_end_median_s": 1082,
+   "by_map": {
+    "E-District": 22,
+    "Olympus": 20,
+    "Storm Point": 84,
+    "World's Edge": 29
+   },
+   "last_ring_closed_before_match_end": 132
+  },
+  "R6": {
+   "matches": 784,
+   "pct_of_dataset": 83.2,
+   "duration_median_s": 1189.0,
+   "last_ring_t_end_median_s": 1220.0,
+   "by_map": {
+    "E-District": 284,
+    "Olympus": 113,
+    "Storm Point": 235,
+    "World's Edge": 152
+   },
+   "last_ring_closed_before_match_end": 20
+  },
+  "_note": "max_ring 是该局实际刷到的最高圈层，不把 R5 一律当成终圈。R5 结束的 155 局里 132 局的 R5 收缩在比赛结束前就已完成；R6 结束的 784 局里只有 20 局如此，因为 R6 半径缩到 1，胜负在收缩完成前已经分出"
+ },
+ "by_map_region": {
+  "E-District": {
+   "APAC_N": 67,
+   "APAC_S": 65,
+   "EMEA": 68,
+   "Global": 37,
+   "NA": 69
+  },
+  "Olympus": {
+   "APAC_N": 30,
+   "APAC_S": 26,
+   "EMEA": 30,
+   "Global": 18,
+   "NA": 29
+  },
+  "Storm Point": {
+   "APAC_N": 73,
+   "APAC_S": 69,
+   "EMEA": 70,
+   "Global": 38,
+   "NA": 72
+  },
+  "World's Edge": {
+   "APAC_N": 39,
+   "APAC_S": 39,
+   "EMEA": 38,
+   "Global": 26,
+   "NA": 39
+  }
+ },
+ "by_map_max_ring": {
+  "E-District": {
+   "5": 22,
+   "6": 284
+  },
+  "Olympus": {
+   "5": 20,
+   "6": 113
+  },
+  "Storm Point": {
+   "4": 3,
+   "5": 84,
+   "6": 235
+  },
+  "World's Edge": {
+   "5": 29,
+   "6": 152
+  }
+ },
+ "by_league_map": {
+  "ALGS-Playoffs": {
+   "E-District": 37,
+   "Olympus": 18,
+   "Storm Point": 38,
+   "World's Edge": 26
+  },
+  "ENC-Qualifiers": {
+   "E-District": 12,
+   "Storm Point": 36,
+   "World's Edge": 24
+  },
+  "LCQ": {
+   "E-District": 58,
+   "Storm Point": 49,
+   "World's Edge": 48
+  },
+  "PLQ": {
+   "E-District": 36,
+   "Olympus": 36,
+   "Storm Point": 35
+  },
+  "Pro-League": {
+   "E-District": 163,
+   "Olympus": 79,
+   "Storm Point": 164,
+   "World's Edge": 83
+  }
+ },
+ "per_level_radius": {
+  "World's Edge": {
+   "map_code": "mp_rr_desertlands_hu",
+   "k": 0.182075472,
+   "levels": {
+    "R1": {
+     "n": 181,
+     "r_open_grid": 12381.0,
+     "r_close_grid": 4825.0,
+     "r_open_distinct": 11,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      67961,
+      67991,
+      67993,
+      67994,
+      67995,
+      67997,
+      67998,
+      67999,
+      68000
+     ],
+     "engine_close_radius": [
+      26500
+     ]
+    },
+    "R2": {
+     "n": 181,
+     "r_open_grid": 4824.9,
+     "r_close_grid": 2367.0,
+     "r_open_distinct": 10,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      26493,
+      26494,
+      26496,
+      26497,
+      26498,
+      26499,
+      26500
+     ],
+     "engine_close_radius": [
+      13000
+     ]
+    },
+    "R3": {
+     "n": 181,
+     "r_open_grid": 2366.9,
+     "r_close_grid": 1456.6,
+     "r_open_distinct": 9,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      12994,
+      12996,
+      12997,
+      12998,
+      12999,
+      13000
+     ],
+     "engine_close_radius": [
+      8000
+     ]
+    },
+    "R4": {
+     "n": 181,
+     "r_open_grid": 1456.5,
+     "r_close_grid": 728.3,
+     "r_open_distinct": 7,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      7996,
+      7997,
+      7998,
+      7999,
+      8000
+     ],
+     "engine_close_radius": [
+      4000
+     ]
+    },
+    "R5": {
+     "n": 181,
+     "r_open_grid": 728.3,
+     "r_close_grid": 364.2,
+     "r_open_distinct": 4,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      3998,
+      3999,
+      4000
+     ],
+     "engine_close_radius": [
+      2000
+     ]
+    },
+    "R6": {
+     "n": 152,
+     "r_open_grid": 364.1,
+     "r_close_grid": 0.2,
+     "r_open_distinct": 3,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      1999,
+      2000
+     ],
+     "engine_close_radius": [
+      1
+     ]
+    }
+   }
+  },
+  "E-District": {
+   "map_code": "mp_rr_district",
+   "k": 0.190037736,
+   "levels": {
+    "R1": {
+     "n": 306,
+     "r_open_grid": 12922.4,
+     "r_close_grid": 5036.0,
+     "r_open_distinct": 27,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      67976,
+      67978,
+      67979,
+      67980,
+      67981,
+      67982,
+      67983,
+      67984,
+      67988,
+      67992,
+      67993,
+      67994,
+      67995,
+      67996,
+      67997,
+      67998,
+      67999,
+      68000
+     ],
+     "engine_close_radius": [
+      26500
+     ]
+    },
+    "R2": {
+     "n": 306,
+     "r_open_grid": 5035.9,
+     "r_close_grid": 2470.5,
+     "r_open_distinct": 16,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      26492,
+      26493,
+      26494,
+      26495,
+      26496,
+      26497,
+      26498,
+      26499,
+      26500
+     ],
+     "engine_close_radius": [
+      13000
+     ]
+    },
+    "R3": {
+     "n": 306,
+     "r_open_grid": 2470.4,
+     "r_close_grid": 1520.3,
+     "r_open_distinct": 15,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      12993,
+      12994,
+      12995,
+      12996,
+      12997,
+      12998,
+      12999,
+      13000
+     ],
+     "engine_close_radius": [
+      8000
+     ]
+    },
+    "R4": {
+     "n": 306,
+     "r_open_grid": 1520.2,
+     "r_close_grid": 760.2,
+     "r_open_distinct": 11,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      7995,
+      7996,
+      7997,
+      7998,
+      7999,
+      8000
+     ],
+     "engine_close_radius": [
+      4000
+     ]
+    },
+    "R5": {
+     "n": 306,
+     "r_open_grid": 760.1,
+     "r_close_grid": 380.1,
+     "r_open_distinct": 6,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      3998,
+      3999,
+      4000
+     ],
+     "engine_close_radius": [
+      2000
+     ]
+    },
+    "R6": {
+     "n": 284,
+     "r_open_grid": 380.1,
+     "r_close_grid": 0.2,
+     "r_open_distinct": 3,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      1999,
+      2000
+     ],
+     "engine_close_radius": [
+      1
+     ]
+    }
+   }
+  },
+  "Olympus": {
+   "map_code": "mp_rr_olympus_mu3",
+   "k": 0.190038,
+   "levels": {
+    "R1": {
+     "n": 133,
+     "r_open_grid": 11972.2,
+     "r_close_grid": 4180.8,
+     "r_open_distinct": 28,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      62895,
+      62928,
+      62958,
+      62974,
+      62977,
+      62980,
+      62982,
+      62983,
+      62984,
+      62991,
+      62993,
+      62994,
+      62995,
+      62996,
+      62997,
+      62998,
+      62999,
+      63000
+     ],
+     "engine_close_radius": [
+      22000
+     ]
+    },
+    "R2": {
+     "n": 133,
+     "r_open_grid": 4180.7,
+     "r_close_grid": 2470.5,
+     "r_open_distinct": 14,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      21992,
+      21993,
+      21994,
+      21995,
+      21996,
+      21997,
+      21998,
+      21999,
+      22000
+     ],
+     "engine_close_radius": [
+      13000
+     ]
+    },
+    "R3": {
+     "n": 133,
+     "r_open_grid": 2470.4,
+     "r_close_grid": 1520.3,
+     "r_open_distinct": 14,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      12993,
+      12994,
+      12995,
+      12996,
+      12997,
+      12998,
+      12999,
+      13000
+     ],
+     "engine_close_radius": [
+      8000
+     ]
+    },
+    "R4": {
+     "n": 133,
+     "r_open_grid": 1520.2,
+     "r_close_grid": 760.2,
+     "r_open_distinct": 11,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      7995,
+      7996,
+      7997,
+      7998,
+      7999,
+      8000
+     ],
+     "engine_close_radius": [
+      4000
+     ]
+    },
+    "R5": {
+     "n": 133,
+     "r_open_grid": 760.1,
+     "r_close_grid": 380.1,
+     "r_open_distinct": 6,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      3998,
+      3999,
+      4000
+     ],
+     "engine_close_radius": [
+      2000
+     ]
+    },
+    "R6": {
+     "n": 113,
+     "r_open_grid": 380.1,
+     "r_close_grid": 0.2,
+     "r_open_distinct": 3,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      1999,
+      2000
+     ],
+     "engine_close_radius": [
+      1
+     ]
+    }
+   }
+  },
+  "Storm Point": {
+   "map_code": "mp_rr_tropic_island_mu2",
+   "k": 0.160451613,
+   "levels": {
+    "R1": {
+     "n": 322,
+     "r_open_grid": 12515.1,
+     "r_close_grid": 4974.0,
+     "r_open_distinct": 29,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      77899,
+      77921,
+      77944,
+      77947,
+      77952,
+      77973,
+      77975,
+      77977,
+      77978,
+      77979,
+      77981,
+      77982,
+      77983,
+      77990,
+      77991,
+      77992,
+      77993,
+      77994,
+      77995,
+      77997,
+      77998,
+      77999,
+      78000
+     ],
+     "engine_close_radius": [
+      31000
+     ]
+    },
+    "R2": {
+     "n": 322,
+     "r_open_grid": 4973.9,
+     "r_close_grid": 2406.8,
+     "r_open_distinct": 14,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      30991,
+      30992,
+      30993,
+      30994,
+      30995,
+      30996,
+      30997,
+      30998,
+      30999,
+      31000
+     ],
+     "engine_close_radius": [
+      15000
+     ]
+    },
+    "R3": {
+     "n": 322,
+     "r_open_grid": 2406.7,
+     "r_close_grid": 1283.6,
+     "r_open_distinct": 13,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      14993,
+      14994,
+      14995,
+      14996,
+      14997,
+      14998,
+      14999,
+      15000
+     ],
+     "engine_close_radius": [
+      8000
+     ]
+    },
+    "R4": {
+     "n": 322,
+     "r_open_grid": 1283.5,
+     "r_close_grid": 641.8,
+     "r_open_distinct": 10,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      7994,
+      7995,
+      7996,
+      7997,
+      7998,
+      7999,
+      8000
+     ],
+     "engine_close_radius": [
+      4000
+     ]
+    },
+    "R5": {
+     "n": 319,
+     "r_open_grid": 641.8,
+     "r_close_grid": 320.9,
+     "r_open_distinct": 5,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      3997,
+      3998,
+      3999,
+      4000
+     ],
+     "engine_close_radius": [
+      2000
+     ]
+    },
+    "R6": {
+     "n": 235,
+     "r_open_grid": 320.9,
+     "r_close_grid": 0.2,
+     "r_open_distinct": 3,
+     "r_close_distinct": 1,
+     "engine_open_radius": [
+      1999,
+      2000
+     ],
+     "engine_close_radius": [
+      1
+     ]
+    }
+   }
+  }
+ },
+ "per_level_timing": {
+  "World's Edge": {
+   "R1": {
+    "n": 181,
+    "t_start_median_s": 125,
+    "t_end_median_s": 385,
+    "shrink_median_s": 259.4
+   },
+   "R2": {
+    "n": 181,
+    "t_start_median_s": 514,
+    "t_end_median_s": 610,
+    "shrink_median_s": 96.4
+   },
+   "R3": {
+    "n": 181,
+    "t_start_median_s": 709,
+    "t_end_median_s": 751,
+    "shrink_median_s": 41.7
+   },
+   "R4": {
+    "n": 181,
+    "t_start_median_s": 850,
+    "t_end_median_s": 897,
+    "shrink_median_s": 47.1
+   },
+   "R5": {
+    "n": 181,
+    "t_start_median_s": 981,
+    "t_end_median_s": 1031,
+    "shrink_median_s": 50
+   },
+   "R6": {
+    "n": 152,
+    "t_start_median_s": 1100.0,
+    "t_end_median_s": 1219.7,
+    "shrink_median_s": 119.7
+   }
+  },
+  "E-District": {
+   "R1": {
+    "n": 306,
+    "t_start_median_s": 125.0,
+    "t_end_median_s": 385.0,
+    "shrink_median_s": 259.4
+   },
+   "R2": {
+    "n": 306,
+    "t_start_median_s": 514.0,
+    "t_end_median_s": 610.0,
+    "shrink_median_s": 96.4
+   },
+   "R3": {
+    "n": 306,
+    "t_start_median_s": 709.0,
+    "t_end_median_s": 751.0,
+    "shrink_median_s": 41.7
+   },
+   "R4": {
+    "n": 306,
+    "t_start_median_s": 850.0,
+    "t_end_median_s": 897.0,
+    "shrink_median_s": 47.1
+   },
+   "R5": {
+    "n": 306,
+    "t_start_median_s": 981.0,
+    "t_end_median_s": 1031.0,
+    "shrink_median_s": 50.0
+   },
+   "R6": {
+    "n": 284,
+    "t_start_median_s": 1100.0,
+    "t_end_median_s": 1219.7,
+    "shrink_median_s": 119.7
+   }
+  },
+  "Olympus": {
+   "R1": {
+    "n": 133,
+    "t_start_median_s": 125,
+    "t_end_median_s": 382,
+    "shrink_median_s": 256.2
+   },
+   "R2": {
+    "n": 133,
+    "t_start_median_s": 511,
+    "t_end_median_s": 575,
+    "shrink_median_s": 64.3
+   },
+   "R3": {
+    "n": 133,
+    "t_start_median_s": 674,
+    "t_end_median_s": 716,
+    "shrink_median_s": 41.7
+   },
+   "R4": {
+    "n": 133,
+    "t_start_median_s": 815,
+    "t_end_median_s": 862,
+    "shrink_median_s": 47.1
+   },
+   "R5": {
+    "n": 133,
+    "t_start_median_s": 946,
+    "t_end_median_s": 996,
+    "shrink_median_s": 50.0
+   },
+   "R6": {
+    "n": 113,
+    "t_start_median_s": 1065,
+    "t_end_median_s": 1184.7,
+    "shrink_median_s": 119.7
+   }
+  },
+  "Storm Point": {
+   "R1": {
+    "n": 322,
+    "t_start_median_s": 125.0,
+    "t_end_median_s": 402.0,
+    "shrink_median_s": 276.5
+   },
+   "R2": {
+    "n": 322,
+    "t_start_median_s": 531.0,
+    "t_end_median_s": 645.0,
+    "shrink_median_s": 114.3
+   },
+   "R3": {
+    "n": 322,
+    "t_start_median_s": 744.0,
+    "t_end_median_s": 803.0,
+    "shrink_median_s": 58.3
+   },
+   "R4": {
+    "n": 322,
+    "t_start_median_s": 902.0,
+    "t_end_median_s": 949.0,
+    "shrink_median_s": 47.1
+   },
+   "R5": {
+    "n": 319,
+    "t_start_median_s": 1033,
+    "t_end_median_s": 1083,
+    "shrink_median_s": 50.0
+   },
+   "R6": {
+    "n": 235,
+    "t_start_median_s": 1152,
+    "t_end_median_s": 1271.7,
+    "shrink_median_s": 119.7
+   }
+  }
+ },
+ "ring_nesting": {
+  "World's Edge": {
+   "pairs": 876,
+   "nested_closed": 850,
+   "nested_pct": 97.0
+  },
+  "E-District": {
+   "pairs": 1508,
+   "nested_closed": 1442,
+   "nested_pct": 95.6
+  },
+  "Olympus": {
+   "pairs": 645,
+   "nested_closed": 572,
+   "nested_pct": 88.7
+  },
+  "Storm Point": {
+   "pairs": 1520,
+   "nested_closed": 1248,
+   "nested_pct": 82.1
+  }
+ },
+ "ring_drift": {
+  "World's Edge": {
+   "n": 181,
+   "median_grid": 2889.0,
+   "p90_grid": 4027.0,
+   "max_grid": 4367.0,
+   "r1_open_grid": 12381.0
+  },
+  "E-District": {
+   "n": 306,
+   "median_grid": 3241.0,
+   "p90_grid": 4309.0,
+   "max_grid": 4634.0,
+   "r1_open_grid": 12922.0
+  },
+  "Olympus": {
+   "n": 133,
+   "median_grid": 2414.0,
+   "p90_grid": 3438.0,
+   "max_grid": 3748.0,
+   "r1_open_grid": 11972.0
+  },
+  "Storm Point": {
+   "n": 322,
+   "median_grid": 3726.0,
+   "p90_grid": 4502.0,
+   "max_grid": 4650.0,
+   "r1_open_grid": 12515.0
+  }
+ },
+ "rings_out_of_grid_bounds": 0,
+ "r6_degenerate": {
+  "matches": 784,
+  "settled_radius_grid": 0.2,
+  "centre_equals_r5_centre": 726,
+  "note": "引擎 R6 终圈半径 1，换算到网格为 0.2 格，圆退化为一点"
+ },
+ "calibration": {
+  "World's Edge": {
+   "map_code": "mp_rr_desertlands_hu",
+   "k_x": 0.182075472,
+   "b_x": 8192.0,
+   "k_y": -0.182075472,
+   "b_y": 8192.0,
+   "grid_r1": 4825,
+   "engine_r1_end": 26500,
+   "formula": "grid_x = 8192.0 + 0.182075472 * replay_x ; grid_y = 8192.0 - 0.182075472 * replay_y",
+   "method": "k = grid_R1 / engine_R1_endRadius",
+   "verified": true,
+   "caveat": null,
+   "recorded_verification": {
+    "games": 4,
+    "clean_games": 4,
+    "median_residual": 0.324,
+    "p95_residual": 0.779,
+    "outliers": []
+   },
+   "matches_in_dataset": 181
+  },
+  "E-District": {
+   "map_code": "mp_rr_district",
+   "k_x": 0.190037736,
+   "b_x": 8192.0,
+   "k_y": -0.190037736,
+   "b_y": 8192.0,
+   "grid_r1": 5036,
+   "engine_r1_end": 26500,
+   "formula": "grid_x = 8192.0 + 0.190037736 * replay_x ; grid_y = 8192.0 - 0.190037736 * replay_y",
+   "method": "k = grid_R1 / engine_R1_endRadius",
+   "verified": true,
+   "caveat": null,
+   "recorded_verification": null,
+   "matches_in_dataset": 306
+  },
+  "Olympus": {
+   "map_code": "mp_rr_olympus_mu3",
+   "k_x": 0.190038,
+   "b_x": 8192.0,
+   "k_y": -0.190038,
+   "b_y": 8192.0,
+   "grid_r1": 5036.0,
+   "engine_r1_end": 22000,
+   "formula": "grid_x = 8192.0 + 0.190038000 * replay_x ; grid_y = 8192.0 - 0.190038000 * replay_y",
+   "method": "UNVERIFIED - no cross-source sample; placeholder using E-District k",
+   "verified": false,
+   "caveat": "Olympus has no game present in both datasets, so k cannot be fitted. Treat Olympus ring POI attribution as indicative only.",
+   "recorded_verification": null,
+   "matches_in_dataset": 133
+  },
+  "Storm Point": {
+   "map_code": "mp_rr_tropic_island_mu2",
+   "k_x": 0.160451613,
+   "b_x": 8192.0,
+   "k_y": -0.160451613,
+   "b_y": 8192.0,
+   "grid_r1": 4974,
+   "engine_r1_end": 31000,
+   "formula": "grid_x = 8192.0 + 0.160451613 * replay_x ; grid_y = 8192.0 - 0.160451613 * replay_y",
+   "method": "k = grid_R1 / engine_R1_endRadius",
+   "verified": true,
+   "caveat": null,
+   "recorded_verification": {
+    "games": 151,
+    "clean_games": 150,
+    "median_residual": 0.401,
+    "p95_residual": 0.604,
+    "outliers": [
+     "71e2fcc922d324f5baa66d29626398e1"
+    ]
+   },
+   "matches_in_dataset": 322
+  }
+ },
+ "calibration_consistency": {
+  "World's Edge": {
+   "k": 0.182075472,
+   "engine_r1_end": 26500,
+   "grid_r1_field": 4825,
+   "k_times_engine_r1": 4825.0,
+   "grid_r1_field_matches": true,
+   "r1_close_in_dataset": 4825.0,
+   "dataset_matches_k_times_engine": true
+  },
+  "E-District": {
+   "k": 0.190037736,
+   "engine_r1_end": 26500,
+   "grid_r1_field": 5036,
+   "k_times_engine_r1": 5036.0,
+   "grid_r1_field_matches": true,
+   "r1_close_in_dataset": 5036.0,
+   "dataset_matches_k_times_engine": true
+  },
+  "Olympus": {
+   "k": 0.190038,
+   "engine_r1_end": 22000,
+   "grid_r1_field": 5036.0,
+   "k_times_engine_r1": 4180.8,
+   "grid_r1_field_matches": false,
+   "r1_close_in_dataset": 4180.8,
+   "dataset_matches_k_times_engine": true
+  },
+  "Storm Point": {
+   "k": 0.160451613,
+   "engine_r1_end": 31000,
+   "grid_r1_field": 4974,
+   "k_times_engine_r1": 4974.0,
+   "grid_r1_field_matches": true,
+   "r1_close_in_dataset": 4974.0,
+   "dataset_matches_k_times_engine": true
+  }
+ },
+ "calibration_crosscheck": {
+  "performed": true,
+  "reference": "raw/final_rings.json（旧猜圈接口，含 R1-R4 圈心）",
+  "per_map": {
+   "Storm Point": {
+    "games": 303,
+    "samples": 1212,
+    "median_residual_grid": 0.4,
+    "p95_residual_grid": 0.608,
+    "max_residual_grid": 3460.246,
+    "max_residual_grid_clean": 0.759,
+    "games_over_10_grid": 1
+   },
+   "World's Edge": {
+    "games": 36,
+    "samples": 144,
+    "median_residual_grid": 0.41,
+    "p95_residual_grid": 0.748,
+    "max_residual_grid": 0.873,
+    "max_residual_grid_clean": 0.873,
+    "games_over_10_grid": 0
+   }
+  }
+ },
+ "olympus_k_sweep": {
+  "map": "Olympus",
+  "current_k": 0.190038,
+  "sweep": [
+   {
+    "k": 0.12,
+    "median_nearest_poi_grid": 1111.0
+   },
+   {
+    "k": 0.14,
+    "median_nearest_poi_grid": 1139.0
+   },
+   {
+    "k": 0.16,
+    "median_nearest_poi_grid": 1123.0
+   },
+   {
+    "k": 0.18,
+    "median_nearest_poi_grid": 1083.0
+   },
+   {
+    "k": 0.2,
+    "median_nearest_poi_grid": 1115.0
+   },
+   {
+    "k": 0.22,
+    "median_nearest_poi_grid": 1168.0
+   },
+   {
+    "k": 0.24,
+    "median_nearest_poi_grid": 1189.0
+   },
+   {
+    "k": 0.26,
+    "median_nearest_poi_grid": 1230.0
+   }
+  ],
+  "spread_grid": 147.0,
+  "interpretation": "目标函数在整个 k 区间内几乎平坦（极差 147 格），说明用 POI 距离无法把 Olympus 的 k 反解出来；现有 k 只能算占位值"
+ },
+ "matches_with_unverified_calibration": 133,
+ "scale_error_impact": {
+  "World's Edge": {
+   "n": 181,
+   "k_correct": 0.182075472,
+   "k_wrong_storm_point": 0.160451613,
+   "scale_error_pct": 13.5,
+   "centre_shift_median_grid": 537.0,
+   "centre_shift_max_grid": 938.0,
+   "terminal_poi_nearest_changed": 27,
+   "terminal_poi_nearest_changed_pct": 14.9,
+   "terminal_poi_polygon_changed": 41,
+   "terminal_poi_polygon_changed_pct": 22.7
+  },
+  "E-District": {
+   "n": 306,
+   "k_correct": 0.190037736,
+   "k_wrong_storm_point": 0.160451613,
+   "scale_error_pct": 18.4,
+   "centre_shift_median_grid": 715.0,
+   "centre_shift_max_grid": 1106.0,
+   "terminal_poi_nearest_changed": 92,
+   "terminal_poi_nearest_changed_pct": 30.1,
+   "terminal_poi_polygon_changed": 100,
+   "terminal_poi_polygon_changed_pct": 32.7
+  },
+  "Olympus": {
+   "n": 133,
+   "k_correct": 0.190038,
+   "k_wrong_storm_point": 0.160451613,
+   "scale_error_pct": 18.4,
+   "centre_shift_median_grid": 677.0,
+   "centre_shift_max_grid": 1139.0,
+   "terminal_poi_nearest_changed": 28,
+   "terminal_poi_nearest_changed_pct": 21.1,
+   "terminal_poi_polygon_changed": 47,
+   "terminal_poi_polygon_changed_pct": 35.3
+  }
+ },
+ "poi_count": {
+  "total": 87,
+  "by_map": {
+   "World's Edge": 22,
+   "Storm Point": 23,
+   "E-District": 20,
+   "Olympus": 22
+  },
+  "source": "apexlegendsstatus.com /tournament/local-api/landingGetZones (official DGS POI polygons)"
+ },
+ "poi_concentration": {
+  "World's Edge": {
+   "levels": {
+    "R1": {
+     "n": 181,
+     "distinct_poi": 7,
+     "inside_polygon": 93,
+     "inside_polygon_pct": 51.4,
+     "top3_share_pct": 76.8,
+     "top5_share_pct": 96.7,
+     "top": [
+      {
+       "poi": "Harvester",
+       "n": 50,
+       "pct": 27.6
+      },
+      {
+       "poi": "Landslide",
+       "n": 49,
+       "pct": 27.1
+      },
+      {
+       "poi": "Monument",
+       "n": 40,
+       "pct": 22.1
+      },
+      {
+       "poi": "Fragment",
+       "n": 21,
+       "pct": 11.6
+      },
+      {
+       "poi": "Lava Siphon",
+       "n": 15,
+       "pct": 8.3
+      }
+     ]
+    },
+    "R2": {
+     "n": 181,
+     "distinct_poi": 18,
+     "inside_polygon": 136,
+     "inside_polygon_pct": 75.1,
+     "top3_share_pct": 35.9,
+     "top5_share_pct": 54.7,
+     "top": [
+      {
+       "poi": "Skyhook East",
+       "n": 24,
+       "pct": 13.3
+      },
+      {
+       "poi": "Lava Siphon",
+       "n": 21,
+       "pct": 11.6
+      },
+      {
+       "poi": "Monument",
+       "n": 20,
+       "pct": 11.0
+      },
+      {
+       "poi": "Harvester",
+       "n": 17,
+       "pct": 9.4
+      },
+      {
+       "poi": "Thermal Station",
+       "n": 17,
+       "pct": 9.4
+      }
+     ]
+    },
+    "R3": {
+     "n": 181,
+     "distinct_poi": 21,
+     "inside_polygon": 144,
+     "inside_polygon_pct": 79.6,
+     "top3_share_pct": 37.6,
+     "top5_share_pct": 57.5,
+     "top": [
+      {
+       "poi": "Skyhook East",
+       "n": 24,
+       "pct": 13.3
+      },
+      {
+       "poi": "Monument",
+       "n": 23,
+       "pct": 12.7
+      },
+      {
+       "poi": "Lava Siphon",
+       "n": 21,
+       "pct": 11.6
+      },
+      {
+       "poi": "Harvester",
+       "n": 19,
+       "pct": 10.5
+      },
+      {
+       "poi": "Countdown",
+       "n": 17,
+       "pct": 9.4
+      }
+     ]
+    },
+    "R4": {
+     "n": 181,
+     "distinct_poi": 21,
+     "inside_polygon": 136,
+     "inside_polygon_pct": 75.1,
+     "top3_share_pct": 34.3,
+     "top5_share_pct": 52.5,
+     "top": [
+      {
+       "poi": "Monument",
+       "n": 21,
+       "pct": 11.6
+      },
+      {
+       "poi": "Skyhook East",
+       "n": 21,
+       "pct": 11.6
+      },
+      {
+       "poi": "Lava Siphon",
+       "n": 20,
+       "pct": 11.0
+      },
+      {
+       "poi": "Harvester",
+       "n": 17,
+       "pct": 9.4
+      },
+      {
+       "poi": "Thermal Station",
+       "n": 16,
+       "pct": 8.8
+      }
+     ]
+    },
+    "R5": {
+     "n": 181,
+     "distinct_poi": 21,
+     "inside_polygon": 135,
+     "inside_polygon_pct": 74.6,
+     "top3_share_pct": 30.4,
+     "top5_share_pct": 48.6,
+     "top": [
+      {
+       "poi": "Lava Siphon",
+       "n": 19,
+       "pct": 10.5
+      },
+      {
+       "poi": "Monument",
+       "n": 19,
+       "pct": 10.5
+      },
+      {
+       "poi": "Harvester",
+       "n": 17,
+       "pct": 9.4
+      },
+      {
+       "poi": "Skyhook East",
+       "n": 17,
+       "pct": 9.4
+      },
+      {
+       "poi": "Thermal Station",
+       "n": 16,
+       "pct": 8.8
+      }
+     ]
+    },
+    "R6": {
+     "n": 152,
+     "distinct_poi": 20,
+     "inside_polygon": 123,
+     "inside_polygon_pct": 80.9,
+     "top3_share_pct": 33.6,
+     "top5_share_pct": 52.0,
+     "top": [
+      {
+       "poi": "Lava Siphon",
+       "n": 18,
+       "pct": 11.8
+      },
+      {
+       "poi": "Skyhook East",
+       "n": 17,
+       "pct": 11.2
+      },
+      {
+       "poi": "Harvester",
+       "n": 16,
+       "pct": 10.5
+      },
+      {
+       "poi": "Monument",
+       "n": 15,
+       "pct": 9.9
+      },
+      {
+       "poi": "Thermal Station",
+       "n": 13,
+       "pct": 8.6
+      }
+     ]
+    }
+   },
+   "terminal": {
+    "n": 181,
+    "distinct_poi": 21,
+    "top3_share_pct": 30.4,
+    "top5_share_pct": 48.6,
+    "pois_for_50pct": 6,
+    "pois_for_80pct": 12,
+    "top": [
+     {
+      "poi": "Lava Siphon",
+      "n": 19,
+      "pct": 10.5
+     },
+     {
+      "poi": "Monument",
+      "n": 19,
+      "pct": 10.5
+     },
+     {
+      "poi": "Harvester",
+      "n": 17,
+      "pct": 9.4
+     },
+     {
+      "poi": "Skyhook East",
+      "n": 17,
+      "pct": 9.4
+     },
+     {
+      "poi": "Thermal Station",
+      "n": 16,
+      "pct": 8.8
+     },
+     {
+      "poi": "Landslide",
+      "n": 13,
+      "pct": 7.2
+     },
+     {
+      "poi": "Fragment",
+      "n": 11,
+      "pct": 6.1
+     },
+     {
+      "poi": "Skyhook West",
+      "n": 9,
+      "pct": 5.0
+     }
+    ]
+   }
+  },
+  "E-District": {
+   "levels": {
+    "R1": {
+     "n": 306,
+     "distinct_poi": 7,
+     "inside_polygon": 224,
+     "inside_polygon_pct": 73.2,
+     "top3_share_pct": 79.4,
+     "top5_share_pct": 95.8,
+     "top": [
+      {
+       "poi": "Energy Bank",
+       "n": 160,
+       "pct": 52.3
+      },
+      {
+       "poi": "Neon Square",
+       "n": 43,
+       "pct": 14.1
+      },
+      {
+       "poi": "Draft Point",
+       "n": 40,
+       "pct": 13.1
+      },
+      {
+       "poi": "Settlement",
+       "n": 28,
+       "pct": 9.2
+      },
+      {
+       "poi": "City Hall",
+       "n": 22,
+       "pct": 7.2
+      }
+     ]
+    },
+    "R2": {
+     "n": 306,
+     "distinct_poi": 15,
+     "inside_polygon": 271,
+     "inside_polygon_pct": 88.6,
+     "top3_share_pct": 49.7,
+     "top5_share_pct": 67.3,
+     "top": [
+      {
+       "poi": "City Hall",
+       "n": 60,
+       "pct": 19.6
+      },
+      {
+       "poi": "Humbert Labs",
+       "n": 48,
+       "pct": 15.7
+      },
+      {
+       "poi": "Energy Bank",
+       "n": 44,
+       "pct": 14.4
+      },
+      {
+       "poi": "Galleria",
+       "n": 27,
+       "pct": 8.8
+      },
+      {
+       "poi": "Draft Point",
+       "n": 27,
+       "pct": 8.8
+      }
+     ]
+    },
+    "R3": {
+     "n": 306,
+     "distinct_poi": 19,
+     "inside_polygon": 282,
+     "inside_polygon_pct": 92.2,
+     "top3_share_pct": 50.0,
+     "top5_share_pct": 64.1,
+     "top": [
+      {
+       "poi": "Humbert Labs",
+       "n": 53,
+       "pct": 17.3
+      },
+      {
+       "poi": "City Hall",
+       "n": 53,
+       "pct": 17.3
+      },
+      {
+       "poi": "Energy Bank",
+       "n": 47,
+       "pct": 15.4
+      },
+      {
+       "poi": "Draft Point",
+       "n": 24,
+       "pct": 7.8
+      },
+      {
+       "poi": "Electro Dam",
+       "n": 19,
+       "pct": 6.2
+      }
+     ]
+    },
+    "R4": {
+     "n": 306,
+     "distinct_poi": 20,
+     "inside_polygon": 266,
+     "inside_polygon_pct": 86.9,
+     "top3_share_pct": 38.2,
+     "top5_share_pct": 53.6,
+     "top": [
+      {
+       "poi": "Energy Bank",
+       "n": 48,
+       "pct": 15.7
+      },
+      {
+       "poi": "City Hall",
+       "n": 44,
+       "pct": 14.4
+      },
+      {
+       "poi": "Old Town",
+       "n": 25,
+       "pct": 8.2
+      },
+      {
+       "poi": "Humbert Labs",
+       "n": 24,
+       "pct": 7.8
+      },
+      {
+       "poi": "Electro Dam",
+       "n": 23,
+       "pct": 7.5
+      }
+     ]
+    },
+    "R5": {
+     "n": 306,
+     "distinct_poi": 20,
+     "inside_polygon": 271,
+     "inside_polygon_pct": 88.6,
+     "top3_share_pct": 35.3,
+     "top5_share_pct": 50.0,
+     "top": [
+      {
+       "poi": "City Hall",
+       "n": 43,
+       "pct": 14.1
+      },
+      {
+       "poi": "Energy Bank",
+       "n": 39,
+       "pct": 12.7
+      },
+      {
+       "poi": "Old Town",
+       "n": 26,
+       "pct": 8.5
+      },
+      {
+       "poi": "Draft Point",
+       "n": 23,
+       "pct": 7.5
+      },
+      {
+       "poi": "Electro Dam",
+       "n": 22,
+       "pct": 7.2
+      }
+     ]
+    },
+    "R6": {
+     "n": 284,
+     "distinct_poi": 20,
+     "inside_polygon": 253,
+     "inside_polygon_pct": 89.1,
+     "top3_share_pct": 34.2,
+     "top5_share_pct": 49.3,
+     "top": [
+      {
+       "poi": "City Hall",
+       "n": 40,
+       "pct": 14.1
+      },
+      {
+       "poi": "Energy Bank",
+       "n": 34,
+       "pct": 12.0
+      },
+      {
+       "poi": "Old Town",
+       "n": 23,
+       "pct": 8.1
+      },
+      {
+       "poi": "Draft Point",
+       "n": 23,
+       "pct": 8.1
+      },
+      {
+       "poi": "Humbert Labs",
+       "n": 20,
+       "pct": 7.0
+      }
+     ]
+    }
+   },
+   "terminal": {
+    "n": 306,
+    "distinct_poi": 20,
+    "top3_share_pct": 35.0,
+    "top5_share_pct": 49.7,
+    "pois_for_50pct": 6,
+    "pois_for_80pct": 12,
+    "top": [
+     {
+      "poi": "City Hall",
+      "n": 42,
+      "pct": 13.7
+     },
+     {
+      "poi": "Energy Bank",
+      "n": 39,
+      "pct": 12.7
+     },
+     {
+      "poi": "Old Town",
+      "n": 26,
+      "pct": 8.5
+     },
+     {
+      "poi": "Draft Point",
+      "n": 23,
+      "pct": 7.5
+     },
+     {
+      "poi": "Electro Dam",
+      "n": 22,
+      "pct": 7.2
+     },
+     {
+      "poi": "Humbert Labs",
+      "n": 21,
+      "pct": 6.9
+     },
+     {
+      "poi": "Heights",
+      "n": 16,
+      "pct": 5.2
+     },
+     {
+      "poi": "Blossom Drive",
+      "n": 15,
+      "pct": 4.9
+     }
+    ]
+   }
+  },
+  "Olympus": {
+   "levels": {
+    "R1": {
+     "n": 133,
+     "distinct_poi": 7,
+     "inside_polygon": 62,
+     "inside_polygon_pct": 46.6,
+     "top3_share_pct": 63.9,
+     "top5_share_pct": 88.7,
+     "top": [
+      {
+       "poi": "Hammond Labs",
+       "n": 39,
+       "pct": 29.3
+      },
+      {
+       "poi": "Terminal",
+       "n": 24,
+       "pct": 18.0
+      },
+      {
+       "poi": "Estates",
+       "n": 22,
+       "pct": 16.5
+      },
+      {
+       "poi": "Gravity Engine",
+       "n": 20,
+       "pct": 15.0
+      },
+      {
+       "poi": "Turbine",
+       "n": 13,
+       "pct": 9.8
+      }
+     ]
+    },
+    "R2": {
+     "n": 133,
+     "distinct_poi": 14,
+     "inside_polygon": 62,
+     "inside_polygon_pct": 46.6,
+     "top3_share_pct": 40.6,
+     "top5_share_pct": 58.6,
+     "top": [
+      {
+       "poi": "Solar Array",
+       "n": 25,
+       "pct": 18.8
+      },
+      {
+       "poi": "Power Grid",
+       "n": 15,
+       "pct": 11.3
+      },
+      {
+       "poi": "Gravity Engine",
+       "n": 14,
+       "pct": 10.5
+      },
+      {
+       "poi": "Oasis",
+       "n": 12,
+       "pct": 9.0
+      },
+      {
+       "poi": "Terminal",
+       "n": 12,
+       "pct": 9.0
+      }
+     ]
+    },
+    "R3": {
+     "n": 133,
+     "distinct_poi": 15,
+     "inside_polygon": 73,
+     "inside_polygon_pct": 54.9,
+     "top3_share_pct": 36.8,
+     "top5_share_pct": 57.1,
+     "top": [
+      {
+       "poi": "Solar Array",
+       "n": 19,
+       "pct": 14.3
+      },
+      {
+       "poi": "Power Grid",
+       "n": 15,
+       "pct": 11.3
+      },
+      {
+       "poi": "Grow Towers",
+       "n": 15,
+       "pct": 11.3
+      },
+      {
+       "poi": "Gardens",
+       "n": 14,
+       "pct": 10.5
+      },
+      {
+       "poi": "Dockyard",
+       "n": 13,
+       "pct": 9.8
+      }
+     ]
+    },
+    "R4": {
+     "n": 133,
+     "distinct_poi": 19,
+     "inside_polygon": 62,
+     "inside_polygon_pct": 46.6,
+     "top3_share_pct": 31.6,
+     "top5_share_pct": 51.1,
+     "top": [
+      {
+       "poi": "Solar Array",
+       "n": 16,
+       "pct": 12.0
+      },
+      {
+       "poi": "Estates",
+       "n": 13,
+       "pct": 9.8
+      },
+      {
+       "poi": "Power Grid",
+       "n": 13,
+       "pct": 9.8
+      },
+      {
+       "poi": "Gardens",
+       "n": 13,
+       "pct": 9.8
+      },
+      {
+       "poi": "Grow Towers",
+       "n": 13,
+       "pct": 9.8
+      }
+     ]
+    },
+    "R5": {
+     "n": 133,
+     "distinct_poi": 19,
+     "inside_polygon": 72,
+     "inside_polygon_pct": 54.1,
+     "top3_share_pct": 33.1,
+     "top5_share_pct": 47.4,
+     "top": [
+      {
+       "poi": "Solar Array",
+       "n": 19,
+       "pct": 14.3
+      },
+      {
+       "poi": "Estates",
+       "n": 13,
+       "pct": 9.8
+      },
+      {
+       "poi": "Grow Towers",
+       "n": 12,
+       "pct": 9.0
+      },
+      {
+       "poi": "Power Grid",
+       "n": 10,
+       "pct": 7.5
+      },
+      {
+       "poi": "Dockyard",
+       "n": 9,
+       "pct": 6.8
+      }
+     ]
+    },
+    "R6": {
+     "n": 113,
+     "distinct_poi": 19,
+     "inside_polygon": 60,
+     "inside_polygon_pct": 53.1,
+     "top3_share_pct": 31.9,
+     "top5_share_pct": 48.7,
+     "top": [
+      {
+       "poi": "Solar Array",
+       "n": 14,
+       "pct": 12.4
+      },
+      {
+       "poi": "Estates",
+       "n": 11,
+       "pct": 9.7
+      },
+      {
+       "poi": "Grow Towers",
+       "n": 11,
+       "pct": 9.7
+      },
+      {
+       "poi": "Power Grid",
+       "n": 10,
+       "pct": 8.8
+      },
+      {
+       "poi": "Dockyard",
+       "n": 9,
+       "pct": 8.0
+      }
+     ]
+    }
+   },
+   "terminal": {
+    "n": 133,
+    "distinct_poi": 19,
+    "top3_share_pct": 33.1,
+    "top5_share_pct": 47.4,
+    "pois_for_50pct": 6,
+    "pois_for_80pct": 11,
+    "top": [
+     {
+      "poi": "Solar Array",
+      "n": 19,
+      "pct": 14.3
+     },
+     {
+      "poi": "Estates",
+      "n": 13,
+      "pct": 9.8
+     },
+     {
+      "poi": "Grow Towers",
+      "n": 12,
+      "pct": 9.0
+     },
+     {
+      "poi": "Power Grid",
+      "n": 10,
+      "pct": 7.5
+     },
+     {
+      "poi": "Dockyard",
+      "n": 9,
+      "pct": 6.8
+     },
+     {
+      "poi": "Bonsai Plaza",
+      "n": 8,
+      "pct": 6.0
+     },
+     {
+      "poi": "Terminal",
+      "n": 8,
+      "pct": 6.0
+     },
+     {
+      "poi": "Oasis",
+      "n": 8,
+      "pct": 6.0
+     }
+    ]
+   }
+  },
+  "Storm Point": {
+   "levels": {
+    "R1": {
+     "n": 322,
+     "distinct_poi": 9,
+     "inside_polygon": 238,
+     "inside_polygon_pct": 73.9,
+     "top3_share_pct": 75.5,
+     "top5_share_pct": 96.0,
+     "top": [
+      {
+       "poi": "Lift",
+       "n": 107,
+       "pct": 33.2
+      },
+      {
+       "poi": "Jurassic",
+       "n": 75,
+       "pct": 23.3
+      },
+      {
+       "poi": "Cascade Falls",
+       "n": 61,
+       "pct": 18.9
+      },
+      {
+       "poi": "Ceto Station",
+       "n": 56,
+       "pct": 17.4
+      },
+      {
+       "poi": "Command Center",
+       "n": 10,
+       "pct": 3.1
+      }
+     ]
+    },
+    "R2": {
+     "n": 322,
+     "distinct_poi": 19,
+     "inside_polygon": 212,
+     "inside_polygon_pct": 65.8,
+     "top3_share_pct": 32.9,
+     "top5_share_pct": 47.2,
+     "top": [
+      {
+       "poi": "Launch Pad",
+       "n": 38,
+       "pct": 11.8
+      },
+      {
+       "poi": "Barometer",
+       "n": 37,
+       "pct": 11.5
+      },
+      {
+       "poi": "The Pylon",
+       "n": 31,
+       "pct": 9.6
+      },
+      {
+       "poi": "Lift",
+       "n": 24,
+       "pct": 7.5
+      },
+      {
+       "poi": "Ceto Station",
+       "n": 22,
+       "pct": 6.8
+      }
+     ]
+    },
+    "R3": {
+     "n": 322,
+     "distinct_poi": 23,
+     "inside_polygon": 269,
+     "inside_polygon_pct": 83.5,
+     "top3_share_pct": 30.7,
+     "top5_share_pct": 45.0,
+     "top": [
+      {
+       "poi": "Barometer",
+       "n": 39,
+       "pct": 12.1
+      },
+      {
+       "poi": "Launch Pad",
+       "n": 36,
+       "pct": 11.2
+      },
+      {
+       "poi": "Lift",
+       "n": 24,
+       "pct": 7.5
+      },
+      {
+       "poi": "Ceto Station",
+       "n": 23,
+       "pct": 7.1
+      },
+      {
+       "poi": "The Wall",
+       "n": 23,
+       "pct": 7.1
+      }
+     ]
+    },
+    "R4": {
+     "n": 322,
+     "distinct_poi": 23,
+     "inside_polygon": 264,
+     "inside_polygon_pct": 82.0,
+     "top3_share_pct": 27.0,
+     "top5_share_pct": 41.0,
+     "top": [
+      {
+       "poi": "Barometer",
+       "n": 39,
+       "pct": 12.1
+      },
+      {
+       "poi": "Lift",
+       "n": 25,
+       "pct": 7.8
+      },
+      {
+       "poi": "Launch Pad",
+       "n": 23,
+       "pct": 7.1
+      },
+      {
+       "poi": "Ceto Station",
+       "n": 23,
+       "pct": 7.1
+      },
+      {
+       "poi": "North Pad",
+       "n": 22,
+       "pct": 6.8
+      }
+     ]
+    },
+    "R5": {
+     "n": 319,
+     "distinct_poi": 23,
+     "inside_polygon": 255,
+     "inside_polygon_pct": 79.9,
+     "top3_share_pct": 27.0,
+     "top5_share_pct": 41.1,
+     "top": [
+      {
+       "poi": "Barometer",
+       "n": 38,
+       "pct": 11.9
+      },
+      {
+       "poi": "Lift",
+       "n": 25,
+       "pct": 7.8
+      },
+      {
+       "poi": "North Pad",
+       "n": 23,
+       "pct": 7.2
+      },
+      {
+       "poi": "Ceto Station",
+       "n": 23,
+       "pct": 7.2
+      },
+      {
+       "poi": "Launch Pad",
+       "n": 22,
+       "pct": 6.9
+      }
+     ]
+    },
+    "R6": {
+     "n": 235,
+     "distinct_poi": 23,
+     "inside_polygon": 197,
+     "inside_polygon_pct": 83.8,
+     "top3_share_pct": 30.6,
+     "top5_share_pct": 44.3,
+     "top": [
+      {
+       "poi": "Barometer",
+       "n": 31,
+       "pct": 13.2
+      },
+      {
+       "poi": "Lift",
+       "n": 22,
+       "pct": 9.4
+      },
+      {
+       "poi": "Ceto Station",
+       "n": 19,
+       "pct": 8.1
+      },
+      {
+       "poi": "Devastated Coast",
+       "n": 17,
+       "pct": 7.2
+      },
+      {
+       "poi": "North Pad",
+       "n": 15,
+       "pct": 6.4
+      }
+     ]
+    }
+   },
+   "terminal": {
+    "n": 322,
+    "distinct_poi": 23,
+    "top3_share_pct": 26.7,
+    "top5_share_pct": 40.7,
+    "pois_for_50pct": 7,
+    "pois_for_80pct": 13,
+    "top": [
+     {
+      "poi": "Barometer",
+      "n": 38,
+      "pct": 11.8
+     },
+     {
+      "poi": "Lift",
+      "n": 25,
+      "pct": 7.8
+     },
+     {
+      "poi": "North Pad",
+      "n": 23,
+      "pct": 7.1
+     },
+     {
+      "poi": "Ceto Station",
+      "n": 23,
+      "pct": 7.1
+     },
+     {
+      "poi": "Launch Pad",
+      "n": 22,
+      "pct": 6.8
+     },
+     {
+      "poi": "Devastated Coast",
+      "n": 22,
+      "pct": 6.8
+     },
+     {
+      "poi": "The Wall",
+      "n": 20,
+      "pct": 6.2
+     },
+     {
+      "poi": "The Pylon",
+      "n": 17,
+      "pct": 5.3
+     }
+    ]
+   }
+  }
+ },
+ "r1_geometry": {
+  "map_half_diagonal_grid": 11585.0,
+  "per_map": {
+   "World's Edge": {
+    "r1_open_grid": 12381.0,
+    "r1_close_grid": 4825.0,
+    "open_covers_whole_map": true,
+    "closed_area_pct_of_map": 27.2,
+    "r1_centre_offset_median_grid": 1906.0
+   },
+   "E-District": {
+    "r1_open_grid": 12922.0,
+    "r1_close_grid": 5036.0,
+    "open_covers_whole_map": true,
+    "closed_area_pct_of_map": 29.7,
+    "r1_centre_offset_median_grid": 1823.0
+   },
+   "Olympus": {
+    "r1_open_grid": 11972.0,
+    "r1_close_grid": 4181.0,
+    "open_covers_whole_map": true,
+    "closed_area_pct_of_map": 20.5,
+    "r1_centre_offset_median_grid": 2192.0
+   },
+   "Storm Point": {
+    "r1_open_grid": 12515.0,
+    "r1_close_grid": 4974.0,
+    "open_covers_whole_map": true,
+    "closed_area_pct_of_map": 29.0,
+    "r1_centre_offset_median_grid": 1678.0
+   }
+  }
+ },
+ "skipped_records": [
+  {
+   "match_id": "08ce64bf6e6114f0cc8b5f6aaa10b8e4",
+   "file": "08ce64bf6e6114f0cc8b5f6aaa10b8e4__winnerjourney.json",
+   "bytes": 1591352,
+   "map_raw": "mp_rr_district_mu1",
+   "ring_count": 10,
+   "engine_radii": [
+    67983.586,
+    26493.25,
+    12996.902,
+    7995.7979,
+    6000.9028,
+    5919.0205,
+    3998.6621,
+    1999.5148,
+    944.65222,
+    931.49939
+   ],
+   "reason": "too many rings",
+   "detail": "引擎每场最多 6 圈，该记录有 10 圈，属于两场对局被合并"
+  },
+  {
+   "match_id": "0b2a7272cb3556ddc919c73e4d8c5c68",
+   "file": "0b2a7272cb3556ddc919c73e4d8c5c68__winnerjourney.json",
+   "bytes": 1280459,
+   "map_raw": "mp_rr_district_mu1",
+   "ring_count": 8,
+   "engine_radii": [
+    64744.125,
+    63914.879,
+    63528.777,
+    26500,
+    12998.652,
+    7998.459,
+    4000,
+    1999.8329
+   ],
+   "reason": "too many rings",
+   "detail": "引擎每场最多 6 圈，该记录有 8 圈，属于两场对局被合并"
+  },
+  {
+   "match_id": "68a0f1c29dfd6ac85575178bf6b98ed8",
+   "file": "68a0f1c29dfd6ac85575178bf6b98ed8__winnerjourney.json",
+   "bytes": 1670090,
+   "map_raw": "mp_rr_olympus_mu3",
+   "ring_count": 8,
+   "engine_radii": [
+    62999.328,
+    22000,
+    12999.554,
+    9696.1641,
+    9636.1641,
+    7999.8442,
+    3999.7559,
+    1999.9042
+   ],
+   "reason": "too many rings",
+   "detail": "引擎每场最多 6 圈，该记录有 8 圈，属于两场对局被合并"
+  },
+  {
+   "match_id": "71e2fcc922d324f5baa66d29626398e1",
+   "file": "71e2fcc922d324f5baa66d29626398e1__winnerjourney.json",
+   "bytes": 2691969,
+   "map_raw": "mp_rr_tropic_island_mu2",
+   "ring_count": 8,
+   "engine_radii": [
+    77999.906,
+    30999.719,
+    77998.562,
+    30998.898,
+    14998.571,
+    7999.8237,
+    3999.5996,
+    1999.9307
+   ],
+   "reason": "non-monotonic radius ladder",
+   "detail": "源 payload 把两场对局拼在一条记录里，半径阶梯出现回升，无法判定哪一段才是本场"
+  },
+  {
+   "match_id": "747b383742abd551c002ac2d181cca0f",
+   "file": "747b383742abd551c002ac2d181cca0f__winnerjourney.json",
+   "bytes": 3200580,
+   "map_raw": "mp_rr_district_mu1",
+   "ring_count": 11,
+   "engine_radii": [
+    67999.875,
+    26499.914,
+    12999.217,
+    7998.625,
+    3999.7119,
+    67998.438,
+    26499.24,
+    12998.777,
+    7998.5112,
+    3999.5605,
+    1999.9286
+   ],
+   "reason": "non-monotonic radius ladder",
+   "detail": "源 payload 把两场对局拼在一条记录里，半径阶梯出现回升，无法判定哪一段才是本场"
+  }
+ ],
+ "skipped_count": 5,
+ "missing_payload": [
+  {
+   "match_id": "101c3125f7f5896eb7b7f226150c0b09",
+   "split": "Y6-Split1",
+   "league": "Pro-League",
+   "region": "APAC_S",
+   "day": "Finals",
+   "game_title": "Game #6"
+  },
+  {
+   "match_id": "2aad12b21a58cf1e27caf162b5ee82d7",
+   "split": "Y6-Split1",
+   "league": "Pro-League",
+   "region": "APAC_S",
+   "day": "Finals",
+   "game_title": "Game #5"
+  },
+  {
+   "match_id": "2db8f82c46c7589a37a4909916d92dd4",
+   "split": "Y6-Split1",
+   "league": "Pro-League",
+   "region": "APAC_S",
+   "day": "Finals",
+   "game_title": "Game #4"
+  },
+  {
+   "match_id": "30e5a8884d3154eef70ca1bfb611706e",
+   "split": "Y6-Split1",
+   "league": "Pro-League",
+   "region": "APAC_S",
+   "day": "Finals",
+   "game_title": "Game #4"
+  },
+  {
+   "match_id": "4d29a9f273c277b6518bee22233acfb9",
+   "split": "Y6-Split2",
+   "league": "PLQ",
+   "region": "EMEA",
+   "day": "Day3",
+   "game_title": "Game #2"
+  },
+  {
+   "match_id": "4e1bd9de4e0eff73a13c29a1989f1f7b",
+   "split": "Y6-Split1",
+   "league": "Pro-League",
+   "region": "APAC_S",
+   "day": "Finals",
+   "game_title": "Game #6"
+  },
+  {
+   "match_id": "636489a5caa7e606d408761179e5d023",
+   "split": "Y6-Split1",
+   "league": "Pro-League",
+   "region": "APAC_S",
+   "day": "Finals",
+   "game_title": "Game #2"
+  },
+  {
+   "match_id": "731f3dcad3e44bab2bbf6d95d1ffb9c6",
+   "split": "Y6-Split1",
+   "league": "Pro-League",
+   "region": "APAC_S",
+   "day": "Finals",
+   "game_title": "Game #2"
+  },
+  {
+   "match_id": "a0812c1d6627cb04ec984649966385ae",
+   "split": "Y6-Split1",
+   "league": "Pro-League",
+   "region": "APAC_S",
+   "day": "Finals",
+   "game_title": "Game #6"
+  },
+  {
+   "match_id": "e2ebfd690398b81d7d719a5b1bb70897",
+   "split": "Y6-Split1",
+   "league": "Pro-League",
+   "region": "APAC_S",
+   "day": "Finals",
+   "game_title": "Game #6"
+  }
+ ],
+ "missing_payload_count": 10,
+ "gap_explanation": "957 场索引 - 942 场入库 = 15 场缺口：10 场从未拿到 payload（采集未完成），5 场 payload 清洗后剔除"
+}

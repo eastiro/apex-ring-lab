@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALGS 猜圈训练 · Ring Quiz</title>
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="quiz.css">
+</head>
+<body>
+
+<header class="shellbar">
+  <div class="shell-brand">
+    <div class="shell-logo"></div>
+    <div class="shell-title">ALGS <span data-i18n="brand.name"></span></div>
+  </div>
+  <nav class="shell-nav">
+    <a href="index.html" data-nav="overview" data-i18n="nav.overview"></a>
+    <a href="scout.html" data-nav="scout" data-i18n="nav.scout"></a>
+    <a href="quiz.html" class="on" data-nav="quiz" data-i18n="nav.quiz"></a>
+  </nav>
+  <div class="shell-scope" id="scopeLine"></div>
+  <div class="shell-lang" id="langSw">
+    <button data-lang="zh">中文</button>
+    <button data-lang="en">EN</button>
+  </div>
+</header>
+
+<div id="app">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+
+    <div class="qlegend" id="legend"></div>
+
+    <div class="qtop" id="qzTop">
+      <button class="qnext" id="btnNext" data-i18n="qz.res.next" hidden></button>
+    </div>
+
+    <div class="replaybar" id="replayBar">
+      <div class="rb-head">
+        <div class="rb-title"><span data-i18n="scout.replayTitle"></span><span data-i18n="qz.rep.hint"></span></div>
+        <button class="rb-x" id="rbClose" aria-label="close">×</button>
+      </div>
+      <div class="rb-info" id="rbInfo"></div>
+      <div class="rb-now" id="rbNow" hidden></div>
+      <div class="rb-play" id="rbPlay">
+        <button id="rbBtnPlay" class="rb-p"></button>
+        <button id="rbBtnStep" class="rb-p ghost"></button>
+        <button id="rbBtnReset" class="rb-p ghost"></button>
+        <input id="rbSeek" class="rb-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="seek">
+      </div>
+      <div class="rb-steps" id="rbSteps"></div>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <div class="ph">
+      <h1 data-i18n="qz.h1"></h1>
+      <p id="srcLine"></p>
+    </div>
+    <div class="pbody">
+
+      <div class="sec">
+        <h4><span data-i18n="qz.stat.title"></span></h4>
+        <div class="qstat" id="qStat"></div>
+        <button class="btn sm ghost qwide" id="btnReset" data-i18n="qz.stat.reset"></button>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="qz.set.title"></span></h4>
+        <div class="qlbl" data-i18n="qz.set.map"></div>
+        <div class="chips sm" id="mapChips"></div>
+        <div class="qlbl" data-i18n="qz.set.diff"></div>
+        <div class="seg" id="diffSeg">
+          <button data-diff="normal" class="on" data-i18n="qz.diff.normal"></button>
+          <button data-diff="hard" data-i18n="qz.diff.hard"></button>
+        </div>
+        <div class="qlbl" data-i18n="qz.set.layers"></div>
+        <div class="tgs">
+          <button class="tg on" id="tgPoi" data-i18n="qz.set.poi"></button>
+          <button class="tg on" id="tgPoly" data-i18n="qz.set.poly"></button>
+          <button class="tg" id="tgMl" data-i18n="qz.ml.toggle"></button>
+        </div>
+      </div>
+
+      <div class="sec" id="resSec">
+        <h4><span data-i18n="qz.res.title"></span></h4>
+        <div class="qres" id="resCard"></div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="qz.log.title"></span><span class="v" id="logNote">—</span></h4>
+        <div class="qlog" id="qLog"></div>
+      </div>
+
+    </div>
+  </aside>
+</div>
+
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="stroke.js"></script>
+<script src="config.js"></script>
+<script src="ml.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>

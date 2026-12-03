@@ -1,0 +1,210 @@
+{
+  "mp_rr_olympus_mu3": {
+    "Bonsai Plaza": {
+      "zh": "盆景广场",
+      "confidence": "high",
+      "sources": [
+        "https://www.gamersky.com/handbook/202011/1335561.shtml",
+        "https://www.18183.com/gonglue/202210/4193901.html",
+        "https://bbs.nga.cn/read.php?tid=30543128"
+      ],
+      "note": "官方 S7 博文、18183/biligame 及 NGA 官方 S12 博文一致作「盆景广场」。"
+    },
+    "Carrier": {
+      "zh": "运输舰",
+      "confidence": "medium",
+      "sources": [
+        "https://www.gamersky.com/handbook/202011/1335561.shtml",
+        "https://www.18183.com/gonglue/202210/4193901.html",
+        "https://apexlegendhub.com/guides/apex-legends-olympus-map-guide"
+      ],
+      "note": "官方 S7 博文全名「Arcadia Supercarrier·阿卡地亚超级运输舰」，地图短标签 Carrier；社区亦作「运输船」；用户 hint「航母」为字面义，不采用。"
+    },
+    "Clinic": {
+      "zh": "诊所",
+      "confidence": "high",
+      "sources": [
+        "https://www.gcores.com/articles/152782"
+      ],
+      "note": "S13「觉醒」活动官方称「命脉诊所」，地图点位为「诊所」（Gcores 官方公告转载）。"
+    },
+    "Dockyard": {
+      "zh": "船坞",
+      "confidence": "medium",
+      "sources": [
+        "https://www.ea.com/zh-hant/games/apex-legends/apex-legends/news/amped-game-updates",
+        "https://www.gamersky.com/handbook/202011/1335561.shtml"
+      ],
+      "note": "EA S27 官方简中称原 Dockyard 为「船塢」并被「稳定器」取代；S7 博文此区作「Docks·码头」，社区常作「码头」。短标签取「船坞」，与用户 hint 一致。"
+    },
+    "Elysium": {
+      "zh": "极乐世界",
+      "confidence": "high",
+      "sources": [
+        "https://www.gamersky.com/handbook/202011/1335561.shtml",
+        "https://www.18183.com/gonglue/202210/4193901.html",
+        "https://wiki.biligame.com/apex/%E5%A5%A5%E6%9E%97%E5%8C%B9%E6%96%AF"
+      ],
+      "note": "S7 官方博文与 18183/biligame 一致作「极乐世界」。"
+    },
+    "Estates": {
+      "zh": "庄园",
+      "confidence": "medium",
+      "sources": [
+        "https://www.gamersky.com/handbook/202011/1335561.shtml",
+        "https://game.3loumao.org/874053665",
+        "https://bbs.nga.cn/read.php?tid=30543128"
+      ],
+      "note": "官方 S7 博文全名「Autumn Estates·秋季庄园」，3楼猫作「秋色庄园」，NGA 译者注作「不动产」；短标签 Estates 简中通常取「庄园」（亦见「住宅区」）。用户 hint「房产」偏直译，不采用。"
+    },
+    "Fight Night": {
+      "zh": "拳击场",
+      "confidence": "medium",
+      "sources": [
+        "https://apexlegendhub.com/guides/apex-legends-olympus-map-guide",
+        "https://www.gamersky.com/handbook/202103/1366775.shtml",
+        "https://www.163.com/dy/article/I2I9529N05461BL2.html"
+      ],
+      "note": "各中文攻略普遍作「拳击场」；游民星空称「战斗之夜（拳击馆）」，网易称「探路者的格斗场」。英文点位名 Fight Night。"
+    },
+    "Gardens": {
+      "zh": "花园",
+      "confidence": "high",
+      "sources": [
+        "https://bbs.nga.cn/read.php?tid=30543128",
+        "https://www.gamersky.com/handbook/202011/1335561.shtml"
+      ],
+      "note": "NGA 官方 S12 博文作「花园」；S7 博文全名「Golden Gardens·黄金花园」，短标签取「花园」。"
+    },
+    "Gravity Engine": {
+      "zh": "重力引擎",
+      "confidence": "high",
+      "sources": [
+        "https://www.ea.com/zh-hant/games/apex-legends/apex-legends/news/amped-game-updates",
+        "https://www.ea.com/zh-hant/games/apex-legends/apex-legends/seasons/amped"
+      ],
+      "note": "EA S27《无限增幅》官方简中新增「重力引擎」，取代 Energy Depot。"
+    },
+    "Grow Towers": {
+      "zh": "培育塔",
+      "confidence": "medium",
+      "sources": [
+        "https://www.gamersky.com/handbook/202011/1335561.shtml",
+        "https://www.18183.com/gonglue/202210/4193901.html",
+        "https://www.163.com/dy/article/I2I9529N05461BL2.html"
+      ],
+      "note": "官方 S7 博文与 18183 作「培育塔」，网易作「栽培塔」，用户 hint「生长塔」为字面译；建议以游戏内简中为准。"
+    },
+    "Hammond Labs": {
+      "zh": "哈蒙德实验室",
+      "confidence": "high",
+      "sources": [
+        "https://www.gamersky.com/handbook/202011/1335561.shtml",
+        "https://www.18183.com/gonglue/202210/4193901.html",
+        "https://www.163.com/dy/article/I2I9529N05461BL2.html"
+      ],
+      "note": "官方 S7 博文及多家中文攻略一致作「哈蒙德实验室」。"
+    },
+    "Hydroponics": {
+      "zh": "水培区",
+      "confidence": "medium",
+      "sources": [
+        "https://bbs.nga.cn/read.php?tid=30543128",
+        "https://www.gamersky.com/handbook/202011/1335561.shtml"
+      ],
+      "note": "NGA 官方 S12 博文作「水培区」，S7 博文作「水培场」；取「水培区」（与用户 hint 一致）。"
+    },
+    "Icarus": {
+      "zh": "伊卡洛斯",
+      "confidence": "high",
+      "sources": [
+        "https://bbs.nga.cn/read.php?tid=30543128",
+        "https://a9vg.com/article/155479"
+      ],
+      "note": "NGA 官方博文作「伊卡洛斯」，A9VG 称坠毁飞船「伊卡洛斯号」；点位名取「伊卡洛斯」。"
+    },
+    "Oasis": {
+      "zh": "绿洲",
+      "confidence": "high",
+      "sources": [
+        "https://bbs.nga.cn/read.php?tid=30543128",
+        "https://www.gamersky.com/handbook/202011/1335561.shtml"
+      ],
+      "note": "NGA 官方 S12 博文作「绿洲」；S7 博文全名「Velvet Oasis·天鹅绒绿洲」，短标签取「绿洲」。"
+    },
+    "Phase Driver": {
+      "zh": "相位驱动器",
+      "confidence": "high",
+      "sources": [
+        "https://bbs.nga.cn/read.php?tid=30543128",
+        "https://www.douyin.com/shipin/7297184573313353737"
+      ],
+      "note": "NGA 官方 S12 博文标题作「相位驱动器」，社区一致；与用户 hint 相同。"
+    },
+    "Power Grid": {
+      "zh": "电网",
+      "confidence": "high",
+      "sources": [
+        "https://www.gamersky.com/handbook/202011/1335561.shtml",
+        "https://www.18183.com/gonglue/202210/4193901.html"
+      ],
+      "note": "官方 S7 博文作「电网」(主电网/次电网)，18183 同。"
+    },
+    "Rift": {
+      "zh": "裂隙",
+      "confidence": "medium",
+      "sources": [
+        "https://bbs.nga.cn/read.php?tid=30543128",
+        "https://www.163.com/dy/article/I2I9529N05461BL2.html",
+        "https://www.gamersky.com/handbook/202103/1366775.shtml"
+      ],
+      "note": "NGA 与网易作「裂隙」，游民星空 S21 攻略作「裂缝」；S7 博文全名「Rift Aftermath·残存裂隙」。用户 hint「裂谷」不采用。"
+    },
+    "Solar Array": {
+      "zh": "太阳能阵列",
+      "confidence": "medium",
+      "sources": [
+        "https://www.163.com/dy/article/I2I9529N05461BL2.html",
+        "https://bbs.nga.cn/read.php?tid=30543128",
+        "https://www.gamersky.com/handbook/202011/1335561.shtml"
+      ],
+      "note": "网易作「太阳能阵列」，NGA 译作「太阳能电池阵列」，S7 博文全名「太阳能收集中心」；取「太阳能阵列」（与用户 hint 一致）。"
+    },
+    "Somers University": {
+      "zh": "萨默斯大学",
+      "confidence": "high",
+      "sources": [
+        "https://www.ea.com/zh-hant/games/apex-legends/apex-legends/news/amped-game-updates",
+        "https://www.ea.com/zh-hant/games/apex-legends/apex-legends/seasons/amped"
+      ],
+      "note": "EA S27 官方简中新增「萨默斯大学」，取代轨道加农炮。"
+    },
+    "Stabilizer": {
+      "zh": "稳定器",
+      "confidence": "high",
+      "sources": [
+        "https://www.ea.com/zh-hant/games/apex-legends/apex-legends/news/amped-game-updates"
+      ],
+      "note": "EA S27 官方简中新增「稳定器」，取代原船坞。"
+    },
+    "Terminal": {
+      "zh": "终端",
+      "confidence": "medium",
+      "sources": [
+        "https://bbs.nga.cn/read.php?tid=30543128",
+        "https://www.douyin.com/shipin/7297184573313353737"
+      ],
+      "note": "NGA 官方 S12 博文与抖音攻略均作「终端」；用户 hint「航站楼」为字面义，游戏内实际作「终端」。"
+    },
+    "Turbine": {
+      "zh": "涡轮机",
+      "confidence": "high",
+      "sources": [
+        "https://bbs.nga.cn/read.php?tid=30543128",
+        "https://www.163.com/dy/article/I2I9529N05461BL2.html",
+        "https://apexlegendhub.com/guides/apex-legends-olympus-map-guide"
+      ],
+      "note": "NGA、网易、攻略站均作「涡轮机」；S7 博文全名「Central Turbine·中央涡轮」。"
+    }
+  }
+}

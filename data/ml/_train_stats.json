@@ -1,0 +1,98 @@
+{
+ "final|mp_rr_tropic_island_mu2|EQ": [
+  88,
+  36
+ ],
+ "final|mp_rr_tropic_island_mu2|T070": [
+  80,
+  39
+ ],
+ "final|mp_rr_tropic_island_mu2|T060": [
+  95,
+  38
+ ],
+ "final|mp_rr_desertlands_hu|EQ": [
+  53,
+  36
+ ],
+ "final|mp_rr_desertlands_hu|T070": [
+  44,
+  37
+ ],
+ "final|mp_rr_desertlands_hu|T060": [
+  49,
+  37
+ ],
+ "final|mp_rr_district|EQ": [
+  79,
+  42
+ ],
+ "final|mp_rr_district|T070": [
+  61,
+  44
+ ],
+ "final|mp_rr_district|T060": [
+  76,
+  42
+ ],
+ "final|mp_rr_olympus_mu3|EQ": [
+  41,
+  42
+ ],
+ "final|mp_rr_olympus_mu3|T070": [
+  42,
+  43
+ ],
+ "final|mp_rr_olympus_mu3|T060": [
+  41,
+  44
+ ],
+ "next|mp_rr_tropic_island_mu2|EQ": [
+  116,
+  44
+ ],
+ "next|mp_rr_tropic_island_mu2|T070": [
+  114,
+  43
+ ],
+ "next|mp_rr_tropic_island_mu2|T060": [
+  120,
+  44
+ ],
+ "next|mp_rr_desertlands_hu|EQ": [
+  87,
+  45
+ ],
+ "next|mp_rr_desertlands_hu|T070": [
+  80,
+  44
+ ],
+ "next|mp_rr_desertlands_hu|T060": [
+  80,
+  44
+ ],
+ "next|mp_rr_district|EQ": [
+  105,
+  42
+ ],
+ "next|mp_rr_district|T070": [
+  122,
+  44
+ ],
+ "next|mp_rr_district|T060": [
+  112,
+  41
+ ],
+ "next|mp_rr_olympus_mu3|EQ": [
+  80,
+  45
+ ],
+ "next|mp_rr_olympus_mu3|T070": [
+  74,
+  44
+ ],
+ "next|mp_rr_olympus_mu3|T060": [
+  82,
+  44
+ ]
+}

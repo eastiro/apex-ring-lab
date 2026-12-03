@@ -1,0 +1,437 @@
+{
+ "Big Maude": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Big Maude\" 命中 3 处，对齐得「大改装店」",
+  "is_dgs_subzone": false
+ },
+ "Climatizer": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Climatizer\" 命中 2 处，对齐得「气候试验室」",
+  "is_dgs_subzone": false
+ },
+ "Countdown": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Countdown\" 命中 2 处，对齐得「倒计时」",
+  "is_dgs_subzone": false
+ },
+ "Fragment": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Fragment\" 命中 2 处，对齐得「碎片」",
+  "is_dgs_subzone": false
+ },
+ "Harvester": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Harvester\" 命中 2 处，对齐得「收割机」",
+  "is_dgs_subzone": false
+ },
+ "Landslide": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Landslide\" 命中 2 处，对齐得「山崩」",
+  "is_dgs_subzone": false
+ },
+ "Launch Site": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Launch Site\" 命中 2 处，对齐得「发射场」",
+  "is_dgs_subzone": false
+ },
+ "Lava Fissure": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Lava Fissure\" 命中 2 处，对齐得「岩浆裂隙」",
+  "is_dgs_subzone": false
+ },
+ "Lava Siphon": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Lava Siphon\" 命中 3 处，对齐得「岩浆汲取器」",
+  "is_dgs_subzone": false
+ },
+ "Mirage A Trois": {
+  "conf": "medium",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Mirage à Trois\" 客户端共 3 处，地图点位列表键作「幻象三人赛」，另两处挑战/徽章键作「幻象三连」；取社区与实际地图喊点一致的「幻象三连」，差异已记录（非权威定论）",
+  "is_dgs_subzone": false
+ },
+ "Monument": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Monument\" 命中 3 处，对齐得「纪念碑」",
+  "is_dgs_subzone": false
+ },
+ "Overlook": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Overlook\" 命中 2 处，对齐得「俯瞰点」",
+  "is_dgs_subzone": false
+ },
+ "Skyhook East": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Skyhook East\" 命中 1 处，对齐得「天钩（东）」",
+  "is_dgs_subzone": false
+ },
+ "Skyhook West": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Skyhook West\" 命中 1 处，对齐得「天钩（西）」",
+  "is_dgs_subzone": false
+ },
+ "Stacks": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Stacks\" 命中 2 处，对齐得「叠加」",
+  "is_dgs_subzone": false
+ },
+ "Staging": {
+  "conf": "low",
+  "src": "客户端中唯一的 \"Staging\" 词条译为「工作台」，但其上下文是复制器/存放护甲的工作台，并非地名；该点在地图上无大字标注，属 DGS 细分点，沿用社区通行「集结地」",
+  "is_dgs_subzone": true
+ },
+ "Survey Camp": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Survey Camp\" 命中 2 处，对齐得「侦查营」",
+  "is_dgs_subzone": false
+ },
+ "The Dome": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"The Dome\" 命中 2 处，对齐得「穹顶」",
+  "is_dgs_subzone": false
+ },
+ "The Epicenter": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"The Epicenter\" 命中 2 处，对齐得「震中」",
+  "is_dgs_subzone": false
+ },
+ "The Geyser": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"The Geyser\" 命中 2 处，对齐得「间歇泉」",
+  "is_dgs_subzone": false
+ },
+ "The Tree": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"The Tree\" 命中 2 处，对齐得「树木」",
+  "is_dgs_subzone": false
+ },
+ "Thermal Station": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Thermal Station\" 命中 2 处，对齐得「终点站」",
+  "is_dgs_subzone": false
+ },
+ "Barometer": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Barometer\" 命中 3 处，对齐得「气压计」",
+  "is_dgs_subzone": false
+ },
+ "Bean": {
+  "conf": "low",
+  "src": "客户端零命中：\"Bean\" 在 localization_english.rpak 中无任何形式出现。DGS/ALGS 细分点，游戏地图无大字标注，按字面沿用社区报点「豆荚」",
+  "is_dgs_subzone": true
+ },
+ "Cascade Falls": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Cascade Falls\" 命中 2 处，对齐得「大瀑布」",
+  "is_dgs_subzone": false
+ },
+ "Cenote Cave": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Cenote Cave\" 命中 2 处，对齐得「天然洞穴」",
+  "is_dgs_subzone": false
+ },
+ "Ceto Station": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"CETO Station\" 命中 1 处，对齐得「刻托站」",
+  "is_dgs_subzone": false
+ },
+ "Checkpoint": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Checkpoint\" 命中 3 处，对齐得「检查点」",
+  "is_dgs_subzone": false
+ },
+ "Coastal Camp": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Coastal Camp\" 命中 2 处，对齐得「海岸营地」",
+  "is_dgs_subzone": false
+ },
+ "Command Center": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Command Center\" 命中 2 处，对齐得「指挥中心」",
+  "is_dgs_subzone": false
+ },
+ "Devastated Coast": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Devastated Coast\" 命中 2 处，对齐得「毁灭海岸」",
+  "is_dgs_subzone": false
+ },
+ "Downed Beast": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Downed Beast\" 命中 2 处，对齐得「击倒的野兽」",
+  "is_dgs_subzone": false
+ },
+ "East Trail": {
+  "conf": "medium",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"East Trail\" 译为「东部小路」；该点为 DGS/ALGS 赛区细分，游戏地图无大字标注，词条来自对局/报点文本",
+  "is_dgs_subzone": true
+ },
+ "Echo HQ": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Echo HQ\" 命中 2 处，对齐得「埃科总部」",
+  "is_dgs_subzone": false
+ },
+ "Jurassic": {
+  "conf": "low",
+  "src": "客户端零命中：仅有 \"Jurassic Nessie\"（尼斯湖水怪彩蛋皮肤名），无地名 \"Jurassic\"。DGS 细分点，地图无大字标注，按字面沿用「侏罗纪」",
+  "is_dgs_subzone": true
+ },
+ "Launch Pad": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Launch Pad\" 命中 5 处，对齐得「发射台」",
+  "is_dgs_subzone": false
+ },
+ "Lift": {
+  "conf": "low",
+  "src": "客户端零命中：无独立 \"Lift\" 地名（仅有 East Lift→东部缆车、Mountain Lift→登山缆车 等）。DGS 细分点，地图无大字标注，沿用社区报点「升降台」",
+  "is_dgs_subzone": true
+ },
+ "Lightning Rod": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Lightning Rod\" 命中 2 处，对齐得「避雷针」",
+  "is_dgs_subzone": false
+ },
+ "North Pad": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"North Pad\" 命中 2 处，对齐得「北部平台」",
+  "is_dgs_subzone": false
+ },
+ "Storm Catcher": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Storm Catcher\" 命中 2 处，对齐得「风暴捕手」",
+  "is_dgs_subzone": false
+ },
+ "The Mill": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"The Mill\" 命中 2 处，对齐得「磨坊」",
+  "is_dgs_subzone": false
+ },
+ "The Pylon": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"The Pylon\" 命中 2 处，对齐得「塔」",
+  "is_dgs_subzone": false
+ },
+ "The Wall": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"The Wall\" 命中 4 处，对齐得「高墙」",
+  "is_dgs_subzone": false
+ },
+ "Trident": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Trident\" 命中 2 处，对齐得「三叉戟」",
+  "is_dgs_subzone": false
+ },
+ "Zeus Station": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Zeus Station\" 命中 1 处，对齐得「宙斯站」",
+  "is_dgs_subzone": false
+ },
+ "Blossom Drive": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Blossom Drive\" 命中 2 处，对齐得「鲜花大道」",
+  "is_dgs_subzone": false
+ },
+ "Boardwalk": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Boardwalk\" 命中 2 处，对齐得「木板路」",
+  "is_dgs_subzone": false
+ },
+ "Canal Plaza": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Canal Plaza\" 命中 1 处，对齐得「运河广场」",
+  "is_dgs_subzone": false
+ },
+ "City Hall": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"City Hall\" 命中 2 处，对齐得「市政厅」",
+  "is_dgs_subzone": false
+ },
+ "Draft Point": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Draft Point\" 命中 2 处，对齐得「吃水点」",
+  "is_dgs_subzone": false
+ },
+ "Electro Dam": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Electro Dam\" 命中 2 处，对齐得「发电大坝」",
+  "is_dgs_subzone": false
+ },
+ "Energy Bank": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Energy Bank\" 命中 2 处，对齐得「能量银行」",
+  "is_dgs_subzone": false
+ },
+ "Galleria": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Galleria\" 命中 2 处，对齐得「商业区」",
+  "is_dgs_subzone": false
+ },
+ "Heights": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Heights\" 命中 2 处，对齐得「高地」",
+  "is_dgs_subzone": false
+ },
+ "Humbert Labs": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Humbert Labs\" 命中 2 处，对齐得「亨伯特实验室」",
+  "is_dgs_subzone": false
+ },
+ "Neon Square": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Neon Square\" 命中 2 处，对齐得「霓虹广场」",
+  "is_dgs_subzone": false
+ },
+ "Old Town": {
+  "conf": "medium",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Old Town\" 3 处一致译为「古镇」；该键未落在 E-District 的地图标签串里（229737-229770 / 232068-232079），故只给 medium。旧译「老城区」无客户端依据",
+  "is_dgs_subzone": false
+ },
+ "Resort": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Resort\" 命中 2 处，对齐得「度假村」",
+  "is_dgs_subzone": false
+ },
+ "Settlement": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Settlement\" 命中 1 处，对齐得「聚居地」",
+  "is_dgs_subzone": false
+ },
+ "Shipyard Arcade": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Shipyard Arcade\" 命中 2 处，对齐得「造船厂拱廊」",
+  "is_dgs_subzone": false
+ },
+ "Stadium": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Stadium\" 命中 2 处，对齐得「体育场」",
+  "is_dgs_subzone": false
+ },
+ "Street Market": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Street Market\" 命中 3 处，对齐得「街头市场」",
+  "is_dgs_subzone": false
+ },
+ "The Lotus": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"The Lotus\" 命中 2 处，对齐得「莲花」",
+  "is_dgs_subzone": false
+ },
+ "Viaduct": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Viaduct\" 命中 2 处，对齐得「高架桥」",
+  "is_dgs_subzone": false
+ },
+ "Vibe Isle": {
+  "conf": "low",
+  "src": "客户端零命中：localization_english.rpak 中不存在 \"Vibe Isle\"（含大小写/子串检索）；最接近的是 E-District 的 \"Siren Isle\"→「塞任岛」，但并非同一点。属 DGS 细分点，沿用社区直译「氛围岛」",
+  "is_dgs_subzone": true
+ },
+ "Bonsai Plaza": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Bonsai Plaza\" 命中 2 处，对齐得「盆栽广场」",
+  "is_dgs_subzone": false
+ },
+ "Carrier": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Carrier\" 命中 2 处，对齐得「运输船」",
+  "is_dgs_subzone": false
+ },
+ "Clinic": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Clinic\" 命中 2 处，对齐得「医务室」",
+  "is_dgs_subzone": false
+ },
+ "Dockyard": {
+  "conf": "medium",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Dockyard\" 命中 2 处，均译为「船厂」（其中一处正落在奥林匹斯地图标签串内，邻居为「重力引擎」「稳定器」）；但该点自 S27 起已被「稳定器」取代，词条属残留，故只给 medium",
+  "is_dgs_subzone": false
+ },
+ "Elysium": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Elysium\" 命中 2 处，对齐得「极乐世界」",
+  "is_dgs_subzone": false
+ },
+ "Estates": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Estates\" 命中 4 处，对齐得「不动产」",
+  "is_dgs_subzone": false
+ },
+ "Fight Night": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Fight Night\" 命中 6 处，对齐得「激战之夜」",
+  "is_dgs_subzone": false
+ },
+ "Gardens": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Gardens\" 命中 2 处，对齐得「花园」",
+  "is_dgs_subzone": false
+ },
+ "Gravity Engine": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Gravity Engine\" 命中 2 处，对齐得「重力引擎」",
+  "is_dgs_subzone": false
+ },
+ "Grow Towers": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Grow Towers\" 命中 2 处，对齐得「栽培塔」",
+  "is_dgs_subzone": false
+ },
+ "Hammond Labs": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Hammond Labs\" 命中 3 处，对齐得「哈蒙德实验室」",
+  "is_dgs_subzone": false
+ },
+ "Hydroponics": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Hydroponics\" 命中 2 处，对齐得「水培区」",
+  "is_dgs_subzone": false
+ },
+ "Icarus": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Icarus\" 命中 2 处，对齐得「伊卡洛斯」",
+  "is_dgs_subzone": false
+ },
+ "Oasis": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Oasis\" 命中 4 处，对齐得「绿洲」",
+  "is_dgs_subzone": false
+ },
+ "Phase Driver": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Phase Driver\" 命中 2 处，对齐得「相位驱动器」",
+  "is_dgs_subzone": false
+ },
+ "Power Grid": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Power Grid\" 命中 2 处，对齐得「电网」",
+  "is_dgs_subzone": false
+ },
+ "Rift": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Rift\" 命中 2 处，对齐得「裂隙」",
+  "is_dgs_subzone": false
+ },
+ "Solar Array": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Solar Array\" 命中 2 处，对齐得「太阳能电池阵列」",
+  "is_dgs_subzone": false
+ },
+ "Somers University": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Somers University\" 命中 2 处，对齐得「萨默斯大学」",
+  "is_dgs_subzone": false
+ },
+ "Stabilizer": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Stabilizer\" 命中 2 处，对齐得「稳定器」",
+  "is_dgs_subzone": false
+ },
+ "Terminal": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Terminal\" 命中 2 处，对齐得「终端」",
+  "is_dgs_subzone": false
+ },
+ "Turbine": {
+  "conf": "high",
+  "src": "游戏客户端 paks/Win64/localization_schinese.rpak（Oodle 解码 + UTF-16LE 值池，与同版本 localization_english.rpak 按同键序号对齐）：键 \"Turbine\" 命中 2 处，对齐得「涡轮机」",
+  "is_dgs_subzone": false
+ }
+}
