@@ -13,6 +13,7 @@
     'nav.scout':        ['实时探圈', 'Zone Scouting'],
     'nav.overview':     ['全图总览', 'Ring Overview'],
     'nav.quiz':         ['猜圈训练', 'Ring Quiz'],
+    'nav.replay':       ['战术回放', 'Tactical Replay'],
     'nav.lang':         ['中文', 'EN'],
     'brand.name':       ['Ring Lab', 'Ring Lab'],
 
@@ -339,6 +340,99 @@
     'ml.model.tree':    ['LightGBM 网格打分', 'LightGBM grid scorer'],
     'ml.model.mlp':     ['MLP 平滑分支', 'MLP smooth branch'],
     'ml.model.ens':     ['融合 + 温度校准', 'Ensemble + temperature'],
+
+    /* ---- page 4 : 2D tactical replay (app/replay.html) ---- */
+    'rp.pageTitle':     ['ALGS 战术回放 · Ring Lab', 'ALGS Tactical Replay'],
+    'rp.h1':            ['战术回放', 'Tactical Replay'],
+    'rp.sub':           ['942 场 · 60 人全程轨迹', '942 games · all 60 players tracked'],
+    'rp.src':           ['{n} 场 · 60 人全程轨迹', '{n} games · 60 players tracked'],
+    'rp.loading':       ['加载中…', 'Loading…'],
+    'rp.err.load':      ['回放数据加载失败', 'Failed to load replay data'],
+    'rp.noIndex':       ['回放索引缺失', 'Replay index not found'],
+    'rp.noMatch':       ['该筛选下暂无对局', 'No match in this filter'],
+    'rp.empty':         ['先选一场对局', 'Select a match to start'],
+    'rp.empty.match':   ['该筛选下暂无对局', 'No match in this filter'],
+    'rp.empty.stand':   ['暂无本局数据', 'No team data'],
+    'rp.match.unknown': ['未知对局', 'Unknown game'],
+
+    'rp.sec.spec':      ['强队落点教科书', 'Landing textbook'],
+    'rp.wolves':        ['只看广州狼队', 'Wolves only'],
+    'rp.spec.empty':    ['该图暂无满足样本量的强队落点',
+                         'No landing pattern has enough samples on this map'],
+    'rp.spec.t5':       ['前五 {p}%', 'T5 {p}%'],
+    'rp.spec.win':      ['{w} 鸡', '{w}W'],
+
+    'rp.sec.filter':    ['筛选', 'Filters'],
+    'rp.team.ph':       ['搜索战队', 'Search team'],
+    'rp.poi.all':       ['全部落点', 'All landings'],
+    'rp.allPoi':        ['全部落点', 'All landings'],
+    'rp.stage.all':     ['全部', 'All'],
+    'rp.stage.s1':      ['Split 1', 'Split 1'],
+    'rp.stage.s2':      ['Split 2', 'Split 2'],
+    'rp.stage.po':      ['季后赛', 'Playoffs'],
+    'rp.stageTag.s1':   ['Split 1', 'Split 1'],
+    'rp.stageTag.s2':   ['Split 2', 'Split 2'],
+    'rp.stageTag.po':   ['Playoffs', 'Playoffs'],
+
+    'rp.sec.matches':   ['对局', 'Matches'],
+    'rp.sec.stand':     ['本局 20 队', 'This game · 20 teams'],
+    'rp.stand.team':    ['战队', 'Team'],
+    'rp.stand.poi':     ['落点', 'Landing'],
+    'rp.stand.pl':      ['名次', 'Place'],
+    'rp.stand.pp':      ['排名分', 'Place pts'],
+    'rp.stand.focus':   ['设为焦点', 'Focus'],
+    'rp.stand.cmp':     ['设为对比', 'Compare'],
+    'rp.cmp.on':        ['对比', 'VS'],
+    'rp.cmp.off':       ['取消', 'Off'],
+    'rp.cmp.tip':       ['点选设为焦点队，按钮设为对比队',
+                         'Click a row to focus, use the button to compare'],
+
+    'rp.sec.layers':    ['显示图层', 'Layers'],
+    'rp.layer.poi':     ['落点名', 'Landing names'],
+    'rp.layer.poly':    ['落点范围', 'Landing areas'],
+    'rp.layer.allNames': ['全员名字', 'All player names'],
+    'rp.layer.final':   ['终圈', 'Final ring'],
+    'rp.layer.ml':      ['对照 ML 终圈', 'ML final ring'],
+    'rp.layer.trail':   ['尾迹', 'Trails'],
+    'rp.trail.90':      ['90 秒', '90 s'],
+    'rp.trail.all':     ['全程', 'Full'],
+    'rp.trail.off':     ['关闭', 'Off'],
+
+    'rp.play':          ['播放', 'Play'],
+    'rp.pause':         ['暂停', 'Pause'],
+    'rp.speed':         ['倍速', 'Speed'],
+    'rp.spd.5':         ['5x', '5x'],
+    'rp.spd.10':        ['10x', '10x'],
+    'rp.spd.20':        ['20x', '20x'],
+    'rp.spd.40':        ['40x', '40x'],
+    'rp.fit':           ['复位', 'Fit'],
+    'rp.jump.drop':     ['落地', 'Drop'],
+    'rp.jump.r1':       ['R1', 'R1'],
+    'rp.jump.r2':       ['R2', 'R2'],
+    'rp.jump.r3':       ['R3', 'R3'],
+    'rp.jump.r4':       ['R4', 'R4'],
+    'rp.jump.r5':       ['R5', 'R5'],
+    'rp.jump.r6':       ['R6', 'R6'],
+    'rp.time':          ['{a} / {b}', '{a} / {b}'],
+
+    'rp.alive':         ['存活', 'Alive'],
+    'rp.aliveN':        ['{n}/20 存活', '{n}/20 alive'],
+    'rp.kill':          ['淘汰', 'Eliminated'],
+    'rp.win':           ['吃鸡', 'Won'],
+
+    'rp.ml.off':        ['ML 叠层关闭', 'ML overlay off'],
+    'rp.ml.on':         ['ML 叠层开启', 'ML overlay on'],
+    'rp.ml.calc':       ['正在计算终圈', 'Computing final ring'],
+    'rp.ml.ready':      ['ML 终圈就绪 · 基于 R1–R{k}', 'ML final ring ready · from R1–R{k}'],
+    'rp.ml.fail':       ['ML 叠层不可用', 'ML overlay unavailable'],
+
+    'rp.legend.team':   ['本队', 'Own team'],
+    'rp.legend.rival':  ['对手', 'Rivals'],
+    'rp.legend.ring':   ['当前圈', 'Current ring'],
+    'rp.legend.trail':  ['移动尾迹', 'Movement trail'],
+    'rp.leg.focus':     ['焦点队', 'Focus team'],
+    'rp.leg.other':     ['其余战队', 'Other teams'],
+    'rp.leg.next':      ['下一圈', 'Next ring'],
   };
 
   /* ---- league / region labels come from the data payload ---- */
@@ -395,6 +489,9 @@
     }
     for (const el of scope.querySelectorAll('[data-i18n-title]')) {
       el.title = t(el.dataset.i18nTitle);
+    }
+    for (const el of scope.querySelectorAll('[data-i18n-placeholder]')) {
+      el.placeholder = t(el.dataset.i18nPlaceholder);
     }
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   }

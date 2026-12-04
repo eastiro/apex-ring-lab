@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-i18n="rp.pageTitle">战术回放 · Ring Lab</title>
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="replay.css">
+</head>
+<body>
+
+<header class="shellbar">
+  <div class="shell-brand">
+    <div class="shell-logo"></div>
+    <div class="shell-title">ALGS <span data-i18n="brand.name"></span></div>
+  </div>
+  <nav class="shell-nav">
+    <a href="index.html" data-nav="overview" data-i18n="nav.overview"></a>
+    <a href="scout.html" data-nav="scout" data-i18n="nav.scout"></a>
+    <a href="quiz.html" data-nav="quiz" data-i18n="nav.quiz"></a>
+    <a href="replay.html" class="on" data-nav="replay" data-i18n="nav.replay"></a>
+  </nav>
+  <div class="shell-scope" id="scopeLine"></div>
+  <div class="shell-lang" id="langSw">
+    <button data-lang="zh">中文</button>
+    <button data-lang="en">EN</button>
+  </div>
+</header>
+
+<main id="app">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+
+    <div id="mapHud">
+      <div id="matchTitle" data-i18n="rp.empty"></div>
+      <div id="matchMeta"></div>
+      <div id="aliveBadge"></div>
+    </div>
+
+    <div id="legend"></div>
+
+    <div id="mlHud" hidden></div>
+
+    <div id="playerBar">
+      <button id="btnPlay" class="rb-p" data-i18n="rp.play">播放</button>
+      <div id="speedSeg" class="rpg-seg">
+        <button data-speed="5" data-i18n="rp.spd.5">5x</button>
+        <button data-speed="10" data-i18n="rp.spd.10">10x</button>
+        <button data-speed="20" class="on" data-i18n="rp.spd.20">20x</button>
+        <button data-speed="40" data-i18n="rp.spd.40">40x</button>
+      </div>
+      <div id="timeRead">00:00 / 20:30</div>
+      <input id="seekBar" class="rb-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="seek">
+      <div id="ringJumps">
+        <button data-jump="drop" data-i18n="rp.jump.drop">落地</button>
+        <button data-jump="1" data-i18n="rp.jump.r1">R1</button>
+        <button data-jump="2" data-i18n="rp.jump.r2">R2</button>
+        <button data-jump="3" data-i18n="rp.jump.r3">R3</button>
+        <button data-jump="4" data-i18n="rp.jump.r4">R4</button>
+        <button data-jump="5" data-i18n="rp.jump.r5">R5</button>
+        <button data-jump="6" data-i18n="rp.jump.r6">R6</button>
+      </div>
+      <button id="btnFit" class="rb-p ghost" data-i18n="rp.fit">复位</button>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <div class="ph">
+      <h1 data-i18n="rp.h1"></h1>
+      <p id="srcLine" data-i18n="rp.loading"></p>
+    </div>
+    <div class="pbody">
+
+      <div class="sec">
+        <h4><span data-i18n="rp.sec.spec"></span><span class="v" id="specNote"></span></h4>
+        <div class="chips" id="mapChips"></div>
+        <div class="row" style="margin-top:6px">
+          <button class="btn sm" id="wolvesBtn" data-i18n="rp.wolves"></button>
+        </div>
+        <div id="specList"></div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="rp.sec.filter"></span></h4>
+        <input id="teamSearch" type="text" list="teamDatalist" autocomplete="off" data-i18n-placeholder="rp.team.ph">
+        <datalist id="teamDatalist"></datalist>
+        <select id="poiSelect"></select>
+        <div class="chips sm" id="stageChips"></div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="rp.sec.matches"></span><span class="v" id="matchNote">0</span></h4>
+        <div class="mlist" id="matchList"></div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="rp.sec.stand"></span><span class="v" id="standNote">0</span></h4>
+        <div id="standList"></div>
+      </div>
+
+      <div class="sec">
+        <h4><span data-i18n="rp.sec.layers"></span></h4>
+        <div class="tgs">
+          <button class="tg on" id="tgPoi" data-i18n="rp.layer.poi"></button>
+          <button class="tg on" id="tgPoly" data-i18n="rp.layer.poly"></button>
+          <button class="tg" id="tgAllNames" data-i18n="rp.layer.allNames"></button>
+          <button class="tg on" id="tgFinal" data-i18n="rp.layer.final"></button>
+          <button class="tg" id="tgMl" data-i18n="rp.layer.ml"></button>
+        </div>
+        <div class="seg" id="trailSeg" style="margin-top:6px">
+          <button data-trail="90" class="on" data-i18n="rp.trail.90"></button>
+          <button data-trail="all" data-i18n="rp.trail.all"></button>
+          <button data-trail="0" data-i18n="rp.trail.off"></button>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+</main>
+
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="stroke.js"></script>
+<script src="config.js"></script>
+<script src="ml_browser.js"></script>
+<script src="ml.js"></script>
+<script>
+/* Page-scoped label override for the transport button.
+   replay.js reuses the shared replay.play / replay.again keys, but those read
+   "播放缩圈 / Play shrink" for the 6-ring shrink animation on the other pages.
+   This page plays 60 player trajectories, so the shared wording would be
+   wrong here. Only these two keys are remapped, and only on this page. */
+(function () {
+  if (!window.I18N || typeof I18N.t !== 'function') return;
+  var raw = I18N.t, page = !I18N.isZh;
+  var MAP = {
+    'replay.play':  ['播放', 'Play'],
+    'replay.again': ['重播', 'Replay'],
+  };
+  I18N.t = function (key, vars) {
+    var row = MAP[key];
+    if (row) return page ? row[1] : row[0];
+    return raw.call(I18N, key, vars);
+  };
+})();
+</script>
+<script src="replay.js"></script>
+</body>
+</html>

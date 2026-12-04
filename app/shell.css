@@ -68,16 +68,19 @@
   .shell-lang button{font-size:var(--fs-xs); padding:4px 7px; border-radius:5px}
 }
 @media (max-width:600px){
-  /* three nav entries + the language switch must both fit a 390 px phone:
-     the nav becomes the shrinkable part and scrolls on its own instead of
-     pushing the document wider than the viewport */
+  /* four nav entries + the language switch on a 390 px phone:
+     zh fits outright; en still runs wider than the viewport, so the nav
+     stays the shrinkable part and scrolls on its own rather than pushing
+     the document wider than the screen. padding/gap trimmed once so the
+     zh row clears the bar with room to spare. */
   .shellbar{gap:6px; padding:0 8px}
-  .shell-nav{flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; padding:2px; gap:2px}
+  .shell-nav{flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; padding:2px; gap:1px}
   .shell-nav::-webkit-scrollbar{display:none}
-  .shell-nav a{padding:4px 7px}
+  .shell-nav a{padding:4px 6px}
 }
 @media (max-width:480px){
   .shell-title{display:none}
+  .shell-lang button{padding:4px 6px}
 }
 
 /* ---------------- replay play controls (shared) ---------------- */
