@@ -83,7 +83,6 @@ const S = {
     poly: true,
     allNames: false,
     final: true,
-    ev: true,
     ml: false,
     trail: '90',        // '90' | 'all' | '0'
   },
@@ -139,11 +138,15 @@ function fmtTime(sec) {
   return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
 }
 
-function shortTeam(name) {
+function shortTeam(name, explicitTag) {
+  if (explicitTag) return explicitTag;
   if (!name) return '';
+  if (S.idx && S.idx.team_tags && S.idx.team_tags[name]) {
+    return S.idx.team_tags[name];
+  }
   const map = {
-    'GuangZhou Wolves': 'WLV',
-    'Wolves Esports': 'WLV',
+    'GuangZhou Wolves': 'WOL',
+    'Wolves Esports': 'WOL',
     'ZETA DIVISION': 'ZETA',
     'ENTER FORCE.36': 'E36',
     'Team Falcons': 'FLCN',
@@ -176,6 +179,9 @@ function shortTeam(name) {
     'ALTERNATIVE': 'ALT',
     'Team WaR': 'WaR',
     'PVISION': 'PV',
+    'MOM CLUBS': 'MMC',
+    'Black Hole': 'BH',
+    'SWQ': 'SWQ',
   };
   if (map[name]) return map[name];
   if (name.toLowerCase().includes('kinotrope')) return 'KNT';
@@ -341,7 +347,7 @@ function decodeReplayBinary(buf) {
     const team = teams[ti];
     team._idx = ti;
     team._col = OTHER_PALETTE[ti % OTHER_PALETTE.length];
-    team._short = shortTeam(team.name || team.raw);
+    team._short = shortTeam(team.name || team.raw, team.tag);
     const players = team.players || [];
     for (let pi = 0; pi < players.length; pi++) {
       const p = players[pi];
@@ -361,6 +367,7 @@ function decodeReplayBinary(buf) {
       p.xs = xs;
       p.ys = ys;
       p._hero = heroTag(p.char);
+      p.tiers = Array.isArray(p.tiers) ? p.tiers : null;
     }
   }
 
@@ -374,7 +381,6 @@ function decodeReplayBinary(buf) {
     div,
     rings,
     teams,
-    ev: Array.isArray(hdr.ev) ? hdr.ev : [],
   };
 }
 
@@ -905,6 +911,22 @@ function renderMatchList() {
   host.appendChild(frag);
 }
 
+function playerTierAt(p, t) {
+  if (!p || !Array.isArray(p.tiers)) return null;
+  let lv = 0;
+  for (let i = 0; i < p.tiers.length; i++) {
+    const pair = p.tiers[i];
+    if (pair[0] <= t && pair[1] > lv) lv = pair[1];
+  }
+  return clamp(lv, 0, 3);
+}
+
+function tierText(lv) {
+  if (lv == null) return '';
+  if (isZh()) return ['白', '蓝', '紫', '红'][lv] || '';
+  return ['W', 'B', 'P', 'R'][lv] || '';
+}
+
 function renderFocusCard() {
   const host = $('focusCard');
   if (!host) return;
@@ -913,8 +935,12 @@ function renderFocusCard() {
   if (!team) { host.innerHTML = ''; return; }
   const playersHtml = team.players.map(p => {
     const dead = isPlayerDeadAt(p, team, S.t);
+    const lv = playerTierAt(p, S.t);
+    const evoHtml = lv != null
+      ? `<span class="fc-evo evo-t${lv}">${esc(tierText(lv))}</span>`
+      : '';
     return `<div class="fc-pl${dead ? ' dead' : ''}">` +
-      `<div class="fc-hero">${esc(heroName(p.char) || '—')}</div>` +
+      `<div class="fc-hero"><span>${esc(heroName(p.char) || '—')}</span>${evoHtml}</div>` +
       `<div class="fc-id">${esc(p.name || '—')}</div>` +
     `</div>`;
   }).join('');
@@ -935,11 +961,16 @@ function renderStandings() {
   }
 
   let aliveSquads = 0;
+  let alivePlayers = 0;
+  let totalPlayers = 0;
+  const totalSquads = S.replay.teams.length;
   const frag = document.createDocumentFragment();
   for (const team of S.replay.teams) {
     const aliveN = aliveCountAt(team, S.t);
     const elim = aliveN === 0;
     if (!elim) aliveSquads++;
+    alivePlayers += aliveN;
+    totalPlayers += team.players.length;
 
     const isFocus = team.name === S.focusTeam;
     const isCmp = team.name === S.compareTeam;
@@ -975,9 +1006,14 @@ function renderStandings() {
   }
   host.innerHTML = '';
   host.appendChild(frag);
-  if (note) note.textContent = aliveSquads + '/20';
+  if (note) note.textContent = aliveSquads + '/' + totalSquads;
   const ab = $('aliveBadge');
-  if (ab) ab.textContent = tr('rp.aliveN', '{n}/20 存活', '{n}/20 alive', { n: aliveSquads });
+  if (ab) {
+    ab.textContent = tr('rp.aliveFull', '{sq}/{sqt} 队 · {pl}/{plt} 人', '{sq}/{sqt} squads · {pl}/{plt} alive', {
+      sq: aliveSquads, sqt: totalSquads, pl: alivePlayers, plt: totalPlayers,
+    });
+  }
+  updateHeroBadge();
   updatePhaseBadge();
 }
 
@@ -1023,10 +1059,28 @@ function updatePhaseBadge() {
   }
 }
 
+function updateHeroBadge() {
+  const hb = $('heroBadge');
+  if (!hb || !S.replay) {
+    if (hb) hb.innerHTML = '';
+    return;
+  }
+  const focus = S.replay.teams.find(t => t.name === S.focusTeam);
+  if (!focus) { hb.innerHTML = ''; return; }
+  const parts = [];
+  for (const p of focus.players) {
+    const nm = heroName(p.char);
+    if (!nm) continue;
+    const lv = playerTierAt(p, S.t);
+    const dot = lv != null ? `<i class="evo-dot evo-${lv}" title="${esc(tierText(lv))}"></i>` : '';
+    parts.push(`<span class="hb-it">${dot}${esc(nm)}</span>`);
+  }
+  hb.innerHTML = parts.join('');
+}
+
 function updateHud() {
   const mt = $('matchTitle');
   const mm = $('matchMeta');
-  const hb = $('heroBadge');
   if (!S.replay || !S.matchMeta) {
     renderHudEmpty();
     return;
@@ -1044,10 +1098,7 @@ function updateHud() {
     const split = m.s === 'Y6-Split1' ? 'Y6 Split 1' : 'Y6 Split 2';
     mm.textContent = `${m.d || ''} · ${split} · ${m.rg || ''} · ${tr('scout.finalPoi', '终圈', 'Final')} ${fin}`;
   }
-  if (hb) {
-    const heroes = focus ? focus.players.map(p => heroName(p.char)).filter(Boolean) : [];
-    hb.textContent = heroes.length ? heroes.join(' / ') : '';
-  }
+  updateHeroBadge();
   updatePhaseBadge();
 }
 
@@ -1141,7 +1192,6 @@ function syncLayerButtons() {
     tgPoly: 'poly',
     tgAllNames: 'allNames',
     tgFinal: 'final',
-    tgEv: 'ev',
     tgMl: 'ml',
   };
   for (const [id, key] of Object.entries(map)) {
@@ -1475,13 +1525,7 @@ function render() {
   if (S.replay) {
     const rs = ringStateAt(S.replay.rings, S.t);
     drawRings(ctx, rs, S.replay.rings);
-    if (S.layers.ev && S.replay.ev && S.replay.ev.length) {
-      drawWinnerEventPins(ctx, S.replay);
-    }
     drawSquads(ctx, S.replay);
-    if (S.layers.ev && S.replay.ev && S.replay.ev.length) {
-      drawWinnerEventPills(ctx, S.replay);
-    }
   }
 
   if (S.hoverTeam) {
@@ -1671,89 +1715,6 @@ function drawOtherSquad(ctx, team, step) {
     ctx.fillText(team._short, cx, cy - rad - 4);
   }
   ctx.restore();
-}
-
-const EV_COLORS = {
-  evac: '#ffb020',
-  scan: '#38d39f',
-  rot: '#4ea8ff',
-  perk: '#c46bff',
-};
-
-function evLabel(e) {
-  const base = e.k === 'evac' ? tr('rp.ev.evac', '插伞', 'Evac')
-    : e.k === 'scan' ? tr('rp.ev.scan', '侦查', 'Scan')
-    : e.k === 'rot' ? tr('rp.ev.rot', '转点', 'Rotate')
-    : tr('rp.ev.perk', '控圈', 'Ring perk');
-  const hn = e.ch ? heroTag(e.ch) : '';
-  return hn && e.k !== 'evac' ? `${base}·${hn}` : base;
-}
-
-function drawWinnerEventPins(ctx, rep) {
-  const evs = rep.ev;
-  if (!evs || !evs.length) return;
-  ctx.save();
-  for (const e of evs) {
-    if (e.t == null || e.x == null || e.y == null) continue;
-    const age = S.t - e.t;
-    if (age < 0) continue;
-    const s = toScreen(e.x, e.y);
-    if (s.x < -30 || s.x > S.cw + 30 || s.y < -30 || s.y > S.ch + 30) continue;
-    const col = EV_COLORS[e.k] || '#ffb020';
-
-    if (age <= 38) {
-      const d = 5.5;
-      ctx.beginPath();
-      ctx.moveTo(s.x, s.y - d);
-      ctx.lineTo(s.x + d, s.y);
-      ctx.lineTo(s.x, s.y + d);
-      ctx.lineTo(s.x - d, s.y);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(9,11,15,0.92)';
-      ctx.fill();
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    } else if (e.k === 'evac' || e.k === 'scan' || e.k === 'rot') {
-      ctx.globalAlpha = 0.45;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
-      ctx.fillStyle = col;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-  }
-  ctx.restore();
-}
-
-function drawWinnerEventPills(ctx, rep) {
-  const evs = rep.ev;
-  if (!evs || !evs.length) return;
-  // Collect active recent events (most recent first, max 2 pills to keep map clean)
-  const active = [];
-  for (let i = evs.length - 1; i >= 0; i--) {
-    const e = evs[i];
-    if (e.t == null || e.x == null || e.y == null) continue;
-    const age = S.t - e.t;
-    if (age >= 0 && age <= 38) active.push(e);
-    if (active.length >= 2) break;
-  }
-  if (!active.length) return;
-
-  const placed = [];
-  for (const e of active) {
-    const s = toScreen(e.x, e.y);
-    if (s.x < -30 || s.x > S.cw + 30 || s.y < -30 || s.y > S.ch + 30) continue;
-    const col = EV_COLORS[e.k] || '#ffb020';
-    let py = s.y - 20;
-    for (const prev of placed) {
-      if (Math.abs(s.x - prev.x) < 92 && Math.abs(py - prev.y) < 23) {
-        py = prev.y - 23;
-      }
-    }
-    placed.push({ x: s.x, y: py });
-    drawPill(ctx, s.x, py, evLabel(e), col, 'rgba(9,11,15,0.94)');
-  }
 }
 
 function buildGroundTrailSegments(p, step, startT, endT) {
@@ -2218,7 +2179,6 @@ function bindUI() {
     ['tgPoly', 'poly'],
     ['tgAllNames', 'allNames'],
     ['tgFinal', 'final'],
-    ['tgEv', 'ev'],
     ['tgMl', 'ml'],
   ];
   for (const [id, key] of tgMap) {

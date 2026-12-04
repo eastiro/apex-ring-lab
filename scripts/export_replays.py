@@ -18,9 +18,9 @@ app/replays/m/<gid>.bin.gz
     Header JSON:
         {"id","map","dur","step","div",
          "rings":[{"l","x","y","r","x0","y0","r0","ts","te"}],
-         "teams":[{"id","name","raw","grp","poi","poi_zh","pl","pp",
-                   "elimT","win","players":[{"name","char","dieT","nF"}]}],
-         "ev":[{"t","k","x","y","ch","lbl"}]}
+         "teams":[{"id","name","raw","grp","tag","poi","poi_zh","pl","pp",
+                   "elimT","win",
+                   "players":[{"name","char","dieT","nF","tiers"}]}]}
 
     teams 按 pl 升序（1..20）；帧区按 teams 顺序 → players 顺序 → 该选手
     nF 帧顺序，每帧写 (dx, dy)：
@@ -29,12 +29,13 @@ app/replays/m/<gid>.bin.gz
         dx  = qx - prev_qx（每人从 (0,0) 起一阶差分）
     解码即 cumsum。int16 足够：差分最大 4096，远小于 ±32767。
 
-    "ev" 是吃鸡队的关键战术事件，按 t 升序、单场最多 40 条：
-        k = "evac"  插撤离塔（use: Evac Tower）
-          | "perk"  控圈/侦查天赋（perk: ring console / survey beacon / ...）
-          | "scan"  侦查扫人技能（ability: Drone / Focus of Attention / ...）
-          | "rot"   大范围转移大招（ability: Skyward Dive / Void Nexus / ...）
-        x,y 为 0..16384 网格整数；ch 为选手英雄英文名；lbl 为事件原文标签。
+    "tag" 是队伍官方队标（2–4 位），来自选手 in-game name 的真实前缀统计
+    （WOL_QQ / FLCN_Zero / ALL_Hakis / E36_Ily ...）加人工核验，见 TEAM_TAG。
+
+    "tiers" 只出现在吃鸡队选手身上，是真实护甲进化时间轴：
+        [[t, lv], ...]   t = 整数秒，lv = 1 蓝甲 / 2 紫甲 / 3 红甲
+    按 t 升序、同一等级保留最早到达时间；空数组表示有监控且全程白甲。
+    非吃鸡队没有 tier 日志，因此不写该字段（前端据此不显示护甲标）。
 
 坐标
 ----
@@ -51,8 +52,10 @@ grid_x = b_x + k_x*replay_x ；grid_y = b_y + k_y*replay_y（k_y 为负），
 """
 import gzip
 import json
+import collections
 import os
 import random
+import re
 import statistics
 import struct
 import subprocess
@@ -143,6 +146,122 @@ def canon_team(raw):
     return _CFOLD.get(_key(s), s)
 
 
+# ================================================================ A1b 队标 Tag
+# 官方队标（2–4 位）。第一手证据是选手 in-game name 的真实前缀
+# （WOL_QQ / FLCN_Zero / ALL_Hakis / E36_Ily / VKG_Kasssa ...），
+# 下表是对 40 强 + 主力职业队人工核验后的定稿；其余队伍由前缀投票自动推导。
+TEAM_TAG = {
+    # ---- 40 强（A 组）
+    "Crazy Thieves": "CRT",        # CRT_Phony / CRT_Koy（曾用 100T）
+    "ForFun Esports": "FFUN",      # FFUN_*
+    "NinjasinPyjamas": "NIP",      # NIP_*
+    "NRG": "NRG",
+    "PVISION": "PV",               # PV_*
+    "PXX": "PXX",
+    "SLG": "SLG",
+    "Team RRQ": "RRQ",             # RRQ_*
+    "Team Vision": "VSN",          # VSN_*
+    "TOP": "TOP",                  # 无前缀，官方名即 TOP
+    # ---- 40 强（B 组）
+    "AG GLOBAL": "AG",             # AG_*
+    "ALTERNATIVE": "ALT",          # ALT_*
+    "Aurora": "AUR",               # AUR_* / AURA_*（同队两种写法，取短形式）
+    "DINOS": "DINO",               # DINO_*
+    "ENTER FORCE.36": "E36",       # E36_*
+    "Gen.G Citadel": "GEN",        # GEN_*（官方 Gen.G 惯用 GEN）
+    "REJECT": "RC",                # RC_*
+    "ShopifyRebellion": "SR",      # SR_*
+    "Team WaR": "WaR",             # 特例：官方大小写保留
+    "UNLIMIT": "UNL",              # UNL_*
+    # ---- 40 强（C 组）
+    "CPR": "CPR",                  # 无前缀，官方名即 CPR
+    "Daylight Savings": "DS",      # 无前缀，官方惯用 DS
+    "GaiminGladiators": "GG",      # GG_*
+    "GuangZhou Wolves": "WOL",     # WOL_*
+    "KINOTROPE CLUB": "KNC",       # KNC_*（900 票，强证据）
+    "S8UL": "S8UL",                # 特例：官方写法保留
+    "Stallions": "STL",            # 无稳定前缀（JDG_ 属 JD GAMING，不抢）
+    "Team Falcons": "FLCN",        # FLCN_*
+    "Team Liquid": "TL",           # TL_*
+    "WhiteGrimReaper": "WGR",      # WGR_*
+    # ---- 40 强（D 组）
+    "Alliance": "ALL",             # ALL_*
+    "FFS": "FFS",                  # 无前缀，官方名即 FFS
+    "Forged Wolves": "FWG",        # FWG_*（402 票）
+    "Geekay Esports": "GK",        # GK_*
+    "NOEZ FOXX": "NFX",            # NFX_*
+    "Relove DCG": "DCG",           # DCG_*
+    "Sentinels": "SEN",            # SEN_*
+    "TLN PIRATES": "TLNP",         # TLNP_*
+    "VK GAMING": "VKG",            # VKG_*
+    "ZETA DIVISION": "ZETA",       # ZETA_*
+    # ---- 其它主力职业队（前缀强证据）
+    "Nice Guys": "NICE",
+    "ZIPLINE MAFIA": "ZIP",
+    "TIE": "TIE",
+    "LawsonTicketXone": "LTX",
+    "KINOTROPE gaming": "KN",
+    "TitanEsportsClub": "TEC",
+    "Dogred": "DOG",
+    "BLACK Sheeps": "BS",
+    "JD GAMING": "JDG",
+    "FENNEL": "FL",
+    "REIGNITE": "RIG",
+    "SYRALE": "SRL",
+    "Meteor": "MTR",
+    "World Wide": "WRLD",
+    "XECT": "XECT",
+    "TEAM ECLIPSE": "ECL",
+    "Pixel Lumina": "PXL",
+    "RRX": "RRX",
+    "Take Flyte": "TF",
+    "RED Rams": "RR",
+    "2c1m": "2C1M",
+    "7VEN": "7VEN",
+    "AELIX": "ALX",
+    "Autobotz eSports": "ABZ",
+    "Bacalhau": "RST",
+    "BRAINROTTING": "DV",
+    "BRAND NEW DAY": "TIR",
+    "TuBoShu": "TBUU",
+    "RENDANG": "TYG",
+    "HAVOC": "HAVOC",
+    "Kirisame": "KRS",
+    "Kirisame Havoc": "KSH",
+    "TEC Black": "TECB",
+    "SaWeiQi": "SWQ",              # SWQ_*（320 票，强证据）
+    "MaMa Clubs": "MAMA",          # MAMA_*（102 票）
+    "black hole": "BJJS",          # 无 BH 前缀；选手用 BJJS_ 前缀
+    "Buckle Boys": "99",
+    "Inside The Ring": "QUID",
+    "BANDITS": "BND",              # 无稳定前缀（ELITE 是选手名），用队名派生
+}
+
+# 前缀投票的最低票数（低于此值改用队名派生，避免单场噪声）
+TAG_MIN_VOTES = 6
+# 非队标的常见前缀：直播平台标记 / 泛用缩写 / 赞助商，不能当队标
+TAG_STOP = {
+    "TTV", "TEN", "LIVE", "TV", "YT", "YTB", "KICK",          # 直播平台
+    "THE", "TEAM", "CLAN", "ESPORTS", "GG", "EZ", "PRO",       # 泛用词
+    "LFT", "LFG", "SUB", "MOM", "DAD", "AFK", "DC",            # 状态/口头语
+    "NIP", "SR", "TL", "GG", "RC", "GK", "AG", "TL",           # 已被强队占用，弱队不得抢
+}
+
+
+def derive_tag_from_name(name):
+    """无前缀证据时的兜底：取队名各词首字母，2–4 位大写。"""
+    words = [w for w in str(name).replace("-", " ").replace(".", " ").split() if w]
+    if not words:
+        return "?"
+    letters = "".join(w[0] for w in words).upper()
+    letters = "".join(ch for ch in letters if ch.isalnum())
+    if len(letters) >= 2:
+        return letters[:4]
+    # 单词队名：取前 3 个字母数字
+    core = "".join(ch for ch in words[0].upper() if ch.isalnum())
+    return (core[:3] or "?")
+
+
 # ================================================================ 排名分
 def place_pts(pl):
     """ALGS 排名分：1st=12 2nd=9 3rd=7 4th=5 5th=4 6-7=3 8-10=2 11-15=1 16-20=0"""
@@ -205,9 +324,9 @@ _CAL = None
 _POIS = None
 
 
-def _init(cal, pois):
-    global _CAL, _POIS
-    _CAL, _POIS = cal, pois
+def _init(cal, pois, tags):
+    global _CAL, _POIS, _TAGS
+    _CAL, _POIS, _TAGS = cal, pois, tags
 
 
 def _full_frames(frames):
@@ -254,128 +373,40 @@ def _landing(frames_list, kx, bx, ky, by):
     return None, None
 
 
-# ================================================================ A5 关键事件
-# 吃鸡队的 use / perk / ability 日志 -> header 顶层 "ev"（四类战术事件）。
-# 前端 app/replay.js 按下列字段名读取，严禁改名。
-EV_MAX = 40                  # 单场最多保留条数，优先保 evac/perk/rot，余额给 scan
-SCAN_COOL_S = 25.0           # 同名选手同类 scan 去重窗口
-ROT_COOL_S = 20.0            # 同名选手同类 rot 去重窗口
+# ================================================================ A5 护甲进化
+# 吃鸡队 3 名选手的 tier 事件 -> header.teams[i].players[j]["tiers"]
+# 格式 [[t, lv], ...]：t 为整数秒、lv 为 1(蓝甲)/2(紫甲)/3(红甲)，按 t 升序去重。
+# 前端 app/replay.js 按此契约读取；非吃鸡队选手一律不写该字段（无监控数据）。
+def extract_tiers(events, team_hashes):
+    """只抽指定队伍（吃鸡队）选手的 tier 事件。
 
-# evac：item 含此串
-EVAC_ITEM = "evac tower"
-
-# perk：name + desc 命中任一即算「控圈/侦查」天赋
-PERK_WORDS = ("ring console", "survey beacon", "next ring", "ringmaster",
-              "controller", "recon", "beacon", "scan")
-# 排除纯复活信标类 perk（与控圈/侦查无关）
-PERK_DENY = ("mobile respawn beacon", "respawn beacon", "revive")
-
-# scan：linked 命中任一即算侦查技能
-SCAN_WORDS = ("surveillance drone", "drone emp", "focus of attention", "exhibit",
-              "eye of the allfather", "beast of the hunt", "tracker dart",
-              "stinger bolt", "echo relocation", "sniper's mark", "scan",
-              "survey", "recon", "drone", "exhibit", "tracker")
-# rot：只保留大范围转移类（Mobile Shield / Gravity Lift 等不算）
-# 注：实测数据里没有 "Dimensional Rift" / "Jump Pad" / "Gravity Lift" 这几个字面量，
-#     Wraith 的传送大招在 ALGS 日志中记作 "Ultimate (Rift Portals)"（全库 1092 条），
-#     与规格里 "Dimensional Rift" 指向同一个大范围转点技能，故一并收入。
-ROT_WORDS = ("skyward dive", "dimensional rift", "rift portals", "void nexus",
-             "zipline gun", "phase breach", "jump pad")
-
-
-def _has(text, words):
-    return any(w in text for w in words)
-
-
-def _ev_pos(e, frames, kx, bx, ky, by, t):
-    """事件坐标 -> 0..16384 网格整数。自带 x/y 优先，否则按该选手 t 时刻插值。"""
-    if e.get("x") is not None and e.get("y") is not None:
-        gx = bx + kx * float(e["x"])
-        gy = by + ky * float(e["y"])
-        return int(round(gx)), int(round(gy))
-    if not frames:
-        return None
-    gx, gy = _interp(frames, np.array([t], dtype=np.float64), kx, bx, ky, by)
-    if gx is None:
-        return None
-    return int(round(float(gx[0]))), int(round(float(gy[0])))
-
-
-def extract_events(events, allp, pos, kx, bx, ky, by):
-    """抽 evac / perk / scan / rot 四类。只从原始 events 提取，不补造。
-
-    返回 (ev_list, stat)。ev_list 按 t 升序，最多 EV_MAX 条。
+    返回 {hash: [[t, lv], ...]}。同一 lv 保留最早到达时间；按 t 升序。
+    若该队选手整局没有 tier 事件，返回空列表（表示有监控、全程白甲）。
     """
-    stat = {"evac": 0, "perk": 0, "scan": 0, "rot": 0}
-    cand = []                                            # (t, order, rec)
-    last = {"scan": {}, "rot": {}}                       # 冷却去重：hash -> t
-
+    raw = {}
     for e in events:
-        if not isinstance(e, dict):
+        if not isinstance(e, dict) or e.get("type") != "tier":
             continue
-        typ = e.get("type")
-        t = e.get("t")
-        if t is None:
+        h, t, lv = e.get("hash"), e.get("t"), e.get("level")
+        if h not in team_hashes or t is None or lv is None:
             continue
-        t = float(t)
-        h = e.get("hash") or e.get("attHash") or e.get("vicHash")
-        if not h or h not in allp:
+        try:
+            lv = int(lv)
+        except (TypeError, ValueError):
             continue
-        pl = allp[h]
-        ch = pl.get("character")
-        frames = pos.get(h) or []
-        kind = lbl = None
-
-        if typ == "use":
-            item = str(e.get("item") or "")
-            if EVAC_ITEM in item.casefold():
-                kind, lbl = "evac", item.split("(")[0].strip() or item
-        elif typ == "perk":
-            blob = f"{e.get('name') or ''} {e.get('desc') or ''}".casefold()
-            if _has(blob, PERK_DENY):
-                continue
-            if _has(blob, PERK_WORDS):
-                kind, lbl = "perk", (e.get("name") or "").strip()
-        elif typ == "ability":
-            linked = str(e.get("linked") or "").casefold()
-            char = str(ch or "").casefold()
-            if _has(linked, ROT_WORDS):
-                kind, lbl = "rot", str(e.get("linked") or "")
-            elif _has(linked, SCAN_WORDS) or (
-                    char == "crypto" and "drone" in linked) or (
-                    char == "vantage" and "echo" in linked):
-                kind, lbl = "scan", str(e.get("linked") or "")
-
-        if kind is None:
+        if lv not in (1, 2, 3):            # 只收蓝/紫/红三档
             continue
-        # 冷却去重：同名选手同类事件在窗口内只留第一条
-        cool = SCAN_COOL_S if kind == "scan" else (ROT_COOL_S if kind == "rot" else 0.0)
-        if cool:
-            prev = last[kind].get(h)
-            if prev is not None and t - prev < cool:
-                continue
-            last[kind][h] = t
+        raw.setdefault(h, []).append((float(t), lv))
 
-        xy = _ev_pos(e, frames, kx, bx, ky, by, t)
-        if xy is None:                                   # 无坐标：跳过，不编造
-            continue
-        stat[kind] += 1
-        lbl = lbl.replace("Tactical (", "").replace("Ultimate (", "").rstrip(")")
-        cand.append((t, len(cand), {"t": int(round(t)), "k": kind,
-                                    "x": xy[0], "y": xy[1],
-                                    "ch": ch, "lbl": lbl}))
-
-    cand.sort(key=lambda z: (z[0], z[1]))
-    kept = [c[2] for c in cand]
-    if len(kept) > EV_MAX:
-        # 优先保 evac / perk / rot，剩余配额给 scan
-        pri = [r for r in kept if r["k"] != "scan"]
-        scn = [r for r in kept if r["k"] == "scan"]
-        room = max(EV_MAX - len(pri), 0)
-        merged = sorted(pri + scn[:room], key=lambda r: (r["t"],))
-        kept = merged[:EV_MAX]
-    return kept, stat
-
+    out = {}
+    for h in team_hashes:
+        rows = sorted(raw.get(h) or [], key=lambda z: (z[0], z[1]))
+        first = {}
+        for t, lv in rows:
+            if lv not in first:            # 同一 lv 保留最早到达时间
+                first[lv] = t
+        out[h] = [[int(round(t)), lv] for lv, t in sorted(first.items(), key=lambda z: (z[1], z[0]))]
+    return out
 
 
 def work(task):
@@ -466,6 +497,9 @@ def work(task):
 
     # ---- header + 帧区（teams 按 pl 升序）
     hteams, blocks, forms = [], [], []
+    # 护甲进化：只有吃鸡队有完整 tier 日志，非吃鸡队不写该字段
+    win_hashes = {h for h, _ in teams.get(win_tid, [])}
+    tiers_map = extract_tiers(events, win_hashes) if win_tid in teams else {}
     for tid in order:
         pl = placement[tid]
         ti = info[tid]
@@ -477,12 +511,16 @@ def work(task):
                 die = elim.get(tid)
             horizon = dur if die is None else min(float(die), float(dur))
             nf = min(dur, int(horizon) + STEP) // STEP + 1
-            players.append({"name": p.get("name"), "char": p.get("character"),
-                            "dieT": None if die is None else int(round(die)),
-                            "nF": nf})
+            rec = {"name": p.get("name"), "char": p.get("character"),
+                   "dieT": None if die is None else int(round(die)),
+                   "nF": nf}
+            if h in win_hashes:                  # 吃鸡队：写 tiers（可能为空 = 全程白甲）
+                rec["tiers"] = tiers_map.get(h, [])
+            players.append(rec)
             frames_nf.append((pos.get(h) or [], nf))
         hteams.append({"id": tid, "name": ti["name"], "raw": ti["raw"],
                        "grp": TEAM_GROUP.get(ti["name"], ""),
+                       "tag": _TAGS.get(ti["name"]) or derive_tag_from_name(ti["name"]),
                        "poi": pois[ti["poi"]]["name"],
                        "poi_zh": pois[ti["poi"]]["name_zh"],
                        "pl": pl, "pp": place_pts(pl),
@@ -504,11 +542,8 @@ def work(task):
             pair[:, 1] = np.diff(qy, prepend=0)
             blocks.append(pair.tobytes())
 
-    # ---- 吃鸡队关键事件（evac / perk / scan / rot）
-    ev_list, ev_stat = extract_events(events, allp, pos, kx, bx, ky, by)
-
     header = {"id": gid, "map": mp, "dur": dur, "step": STEP, "div": DIV,
-              "rings": rings_out, "teams": hteams, "ev": ev_list}
+              "rings": rings_out, "teams": hteams}
     hb = json.dumps(header, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # mtime=0：gzip 头不留时间戳，否则重复运行字节不一致（幂等要求）
     blob = gzip.compress(struct.pack("<I", len(hb)) + hb + b"".join(blocks),
@@ -533,8 +568,16 @@ def work(task):
            "t": [[t["name"], poi_idx[t["poi"]], t["pl"], t["pp"]] for t in hteams]}
     spec = [(mp, mrow.get("date"), t["name"], t["poi"], t["poi_zh"], t["pp"], t["pl"])
             for t in hteams if t["grp"]]
+    n_tier_players = sum(1 for t in hteams if t["win"]
+                         for pl2 in t["players"] if "tiers" in pl2)
+    n_tier_with = sum(1 for t in hteams if t["win"]
+                      for pl2 in t["players"] if pl2.get("tiers"))
+    n_tier_ev = sum(len(pl2.get("tiers") or [])
+                    for t in hteams if t["win"] for pl2 in t["players"])
     return {"id": gid, "ok": True, "blob": blob, "rec": rec, "spec": spec,
-            "forms": forms, "ev_stat": ev_stat, "ev_n": len(ev_list)}
+            "forms": forms,
+            "tier_stat": {"players": n_tier_players, "with": n_tier_with,
+                          "ev": n_tier_ev}}
 
 
 # ================================================================ 主流程
@@ -557,15 +600,13 @@ def load_inputs():
     return data, cal, pois
 
 
-def run_pool(tasks, cal, pois):
+def run_pool(tasks, cal, pois, tags):
     jobs = min(os.cpu_count() or 4, 8)
     recs, specs, forms, skip = [], [], {}, {}
-    ev_tot = {"evac": 0, "perk": 0, "scan": 0, "rot": 0}
-    ev_matches = 0
-    ev_per = []
+    tier_stat = {"players": 0, "with": 0, "ev": 0}
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=jobs, initializer=_init,
-                             initargs=(cal, pois)) as ex:
+                             initargs=(cal, pois, tags)) as ex:
         futs = [ex.submit(work, t) for t in tasks]
         done = 0
         for fut in as_completed(futs):
@@ -584,16 +625,15 @@ def run_pool(tasks, cal, pois):
             for name, raw in r["forms"]:
                 forms.setdefault(name, {})
                 forms[name][raw] = forms[name].get(raw, 0) + 1
-            for k, v in (r.get("ev_stat") or {}).items():
-                ev_tot[k] += v
-            if r.get("ev_n"):
-                ev_matches += 1
-                ev_per.append(r["ev_n"])
+            ts = r.get("tier_stat") or {}
+            tier_stat["players"] += ts.get("players", 0)
+            tier_stat["with"] += ts.get("with", 0)
+            tier_stat["ev"] += ts.get("ev", 0)
             done += 1
             if done % 150 == 0:
                 print(f"      {done}/{len(tasks)}   {time.time() - t0:.0f}s", flush=True)
     return (recs, specs, forms, skip, time.time() - t0,
-            ev_tot, ev_matches, ev_per)
+            tier_stat)
 
 
 def median_date(values):
@@ -740,39 +780,146 @@ def check_teams(forms):
     return missing
 
 
-def check_events(ev_tot, ev_matches, ev_per):
-    """ev 抽取自检：四类分布、抽样打印一场的完整列表并校验坐标在 0..16384。"""
-    total = sum(ev_tot.values())
-    print(f"      ev 四类分布：evac={ev_tot['evac']}  perk={ev_tot['perk']}  "
-          f"scan={ev_tot['scan']}  rot={ev_tot['rot']}   合计 {total} 条")
-    print(f"      有 ev 的对局 {ev_matches}/{len(list(OUT_M.glob('*.bin.gz')))} 场"
-          + (f"，单场均值 {total / ev_matches:.1f} 条，最多 {max(ev_per)} 条"
-             if ev_matches else ""))
+def check_tiers(st):
+    """护甲进化自检：吃鸡队 3 人 tiers 升序、非吃鸡队无该字段、抽样打印。"""
+    print(f"      吃鸡队带 tiers 字段的选手 {st['players']} 人"
+          f"（其中整局有升级 {st['with']} 人，共 {st['ev']} 条 tier 事件）")
 
-    # 抽样：优先挑 ev 条数接近均值的场次，打印完整列表
     files = sorted(OUT_M.glob("*.bin.gz"))
-    pick, pick_n = None, None
-    target = (total / ev_matches) if ev_matches else 0
-    for f in files[::37]:
+    shown = 0
+    bad_order = bad_field = bad_nonwin = 0
+    for f in files:
         raw = gzip.decompress(f.read_bytes())
         hl = struct.unpack("<I", raw[:4])[0]
         hdr = json.loads(raw[4:4 + hl].decode("utf-8"))
-        ev = hdr.get("ev") or []
-        if ev and (pick is None or abs(len(ev) - target) < abs(pick_n - target)):
-            pick, pick_n = (hdr, ev), len(ev)
-    if pick:
-        hdr, ev = pick
-        print(f"      抽样 {hdr['id']}（{hdr['map']}，ev {len(ev)} 条）：")
-        for r in ev:
-            print(f"        t={r['t']:5d}  {r['k']:5s}  ({r['x']:5d},{r['y']:5d})  "
-                  f"{str(r['ch']):22s}  {r['lbl']}")
-        bad = [r for r in ev if not (0 <= r["x"] <= GRID and 0 <= r["y"] <= GRID)]
-        print(f"      坐标越界（应全在 0..{GRID}）：{len(bad)} 条"
-              + ("  ✓" if not bad else f"  ✗ {bad[:3]}"))
-        keys = {k for r in ev for k in r}
-        if keys != {"t", "k", "x", "y", "ch", "lbl"}:
-            print(f"      告警：字段集合异常 {sorted(keys)}")
-    return True
+        for team in hdr["teams"]:
+            for pl in team["players"]:
+                if team.get("win"):
+                    if "tiers" not in pl:
+                        bad_field += 1
+                        continue
+                    ts = pl["tiers"]
+                    if [x[0] for x in ts] != sorted(x[0] for x in ts):
+                        bad_order += 1
+                    lv = [x[1] for x in ts]
+                    if lv != sorted(lv):
+                        bad_order += 1
+                else:
+                    if "tiers" in pl:
+                        bad_nonwin += 1
+        if shown < 3 and any(t.get("win") for t in hdr["teams"]):
+            win = next(t for t in hdr["teams"] if t.get("win"))
+            print(f"      抽样 {hdr['id']}  吃鸡队 {win['name']}:")
+            for pl in win["players"]:
+                print(f"        {str(pl['name'])[:24]:24s} {str(pl['char']):14s} "
+                      f"tiers={pl.get('tiers')}")
+            shown += 1
+    print(f"      吃鸡队缺 tiers 字段 {bad_field} 处；非吃鸡队误带 tiers {bad_nonwin} 处；"
+          f"时序/等级非升序 {bad_order} 处")
+    return not (bad_field or bad_nonwin or bad_order)
+
+
+def player_prefix(name):
+    """从选手 in-game name 取队标候选（WOL_QQ / ALL Hakis / ZETA_YukaF）。
+
+    只认「名字前面」的标记位：下划线前段、空格前段、以及紧贴 CamelCase 的大写串。
+    名字后缀（cole_NlP 的 NlP、ZETA_YukaF 的 YukaF）一律不取——那通常就是选手本名，
+    早期版本把后缀也算进来，导致 EXCITE 被写成 YUURI、HUSS 被写成 PHONY。
+    """
+    nm = str(name or "").strip()
+    if not nm:
+        return []
+    cands = []
+    if "_" in nm:
+        cands.append(nm.split("_")[0])
+    if " " in nm:
+        cands.append(nm.split(" ")[0])
+    m = re.match(r"^([A-Z0-9]{2,5})(?=[A-Z][a-z]|[_\s])", nm)
+    if m:
+        cands.append(m.group(1))
+    out = []
+    for c in cands:
+        c = c.strip().upper().rstrip(".")
+        if 2 <= len(c) <= 4 and re.fullmatch(r"[A-Z0-9]+", c) and not c.isdigit():
+            out.append(c)
+    return out
+
+
+# 选手名收集（build_tags 填充，用于「队标不得等于选手名」的最终校验）
+_PLAYER_NAMES = {}
+
+
+def build_tags(tasks):
+    """为全部出场队伍定队标。
+    优先级：人工核验表 TEAM_TAG > 选手 ID 前缀投票（>= TAG_MIN_VOTES 票）
+            > 队名派生。
+    返回 (tags, source)，source 记录每支队的依据类型，便于自检汇报。
+    """
+    votes = {}
+    games = {}
+    _PLAYER_NAMES.clear()
+    for _gid, path, mrow in tasks:
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                d = json.load(fh)
+        except Exception:                                      # noqa: BLE001
+            continue
+        seen = set()
+        # 同一场里同一队伍：候选必须由本场 2 名以上选手共用才计票。
+        # 队标是全队一致的，选手名只属于一个人——这条规则挡掉了把名字当队标。
+        per_team = {}
+        for v in (d.get("allPlayers") or {}).values():
+            tn = v.get("teamName")
+            nm = v.get("name")
+            if not tn:
+                continue
+            c = canon_team(tn)
+            seen.add(c)
+            per_team.setdefault(c, []).append(nm)
+            if nm:
+                _PLAYER_NAMES.setdefault(c, set()).add(nm)
+        for c, nm_list in per_team.items():
+            votes.setdefault(c, {})
+            cnt = collections.Counter()
+            for nm in nm_list:
+                for p in player_prefix(nm):
+                    cnt[p] += 1
+            for p, k in cnt.items():
+                if k >= 2:
+                    votes[c][p] = votes[c].get(p, 0) + 1
+        for c in seen:
+            games[c] = games.get(c, 0) + 1
+
+    tags, source = {}, {}
+    # 先定人工核验的（强证据），弱队投票时不得抢占这些队标
+    reserved = {t: tag for t, tag in TEAM_TAG.items()}
+    for c in games:
+        if c in TEAM_TAG:
+            tags[c], source[c] = TEAM_TAG[c], "curated"
+
+    for c in sorted(games):
+        if c in tags:
+            continue
+        v = {p: n for p, n in (votes.get(c) or {}).items()
+             if p not in TAG_STOP and p not in reserved.values()}
+        picked = None
+        if v:
+            best, n = max(v.items(), key=lambda z: (z[1], -len(z[0])))
+            if n >= TAG_MIN_VOTES:
+                picked = best
+        if picked:
+            tags[c], source[c] = picked, "prefix"
+        else:
+            tags[c], source[c] = derive_tag_from_name(c), "derived"
+
+    # 最终保险：队标不得等于任何选手名（防"名字被当队标"，人工表写错也拦得住）
+    all_names = set()
+    for nm_list in _PLAYER_NAMES.values():
+        all_names.update(str(x).strip().upper() for x in nm_list if x)
+    for c in list(tags):
+        if tags[c].upper() in all_names:
+            tags[c], source[c] = derive_tag_from_name(c), "derived"
+    return tags, source
 
 
 def cleanup():
@@ -812,8 +959,13 @@ def main():
           f"排除未入库 {len(extra)} 个：{extra}"
           + (f"；无标定/POI 跳过 {unusable}" if unusable else ""), flush=True)
 
-    recs, specs, forms, skip, secs, ev_tot, ev_matches, ev_per = \
-        run_pool(tasks, cal, pois)
+    tags, tag_src = build_tags(tasks)
+    print(f"[1b] 队标：人工核验 {sum(1 for v in tag_src.values() if v == 'curated')} 支 / "
+          f"选手前缀自动印证 {sum(1 for v in tag_src.values() if v == 'prefix')} 支 / "
+          f"队名派生 {sum(1 for v in tag_src.values() if v == 'derived')} 支"
+          f"（共 {len(tags)} 支）")
+
+    recs, specs, forms, skip, secs, tier_stat = run_pool(tasks, cal, pois, tags)
     print(f"[2/6] 导出 {len(recs)} 场，跳过 {sum(skip.values())} 场"
           + (f"：{skip}" if skip else "（无跳过）") + f"   解析+编码用时 {secs:.1f}s")
 
@@ -838,6 +990,7 @@ def main():
         "version": 1, "step_s": STEP, "grid_div": DIV,
         "match_count": len(recs),
         "teams": names,
+        "team_tags": {t: tags.get(t) or derive_tag_from_name(t) for t in names},
         "team_groups": {t: TEAM_GROUP[t] for t in names if t in TEAM_GROUP},
         "pois": {mp: [[p["name"], p["name_zh"]] for p in lst] for mp, lst in pois.items()},
         "specialists": specialists,
@@ -862,7 +1015,7 @@ def main():
     print("[6/6] 其它检查：")
     check_gitignore()
     missing = check_teams(forms)
-    check_events(ev_tot, ev_matches, ev_per)
+    check_tiers(tier_stat)
     cleanup()
 
     print(f"\n==== 汇总 ====")

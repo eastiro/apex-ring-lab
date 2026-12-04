@@ -392,7 +392,6 @@
     'rp.layer.poly':    ['落点范围', 'Areas'],
     'rp.layer.allNames': ['全队简称', 'All tags'],
     'rp.layer.final':   ['终圈', 'Final'],
-    'rp.layer.ev':      ['吃鸡技能', 'Win events'],
     'rp.layer.ml':      ['ML 终圈', 'ML zone'],
     'rp.layer.trail':   ['尾迹', 'Trails'],
     'rp.trail.90':      ['90 秒', '90 s'],
@@ -420,10 +419,6 @@
     'rp.spd.10':        ['10x', '10x'],
     'rp.spd.20':        ['20x', '20x'],
     'rp.spd.40':        ['40x', '40x'],
-    'rp.ev.evac':       ['插伞', 'Evac'],
-    'rp.ev.scan':       ['侦查', 'Scan'],
-    'rp.ev.rot':        ['转点', 'Rotate'],
-    'rp.ev.perk':       ['控圈', 'Ring perk'],
     'rp.fit':           ['复位', 'Fit'],
     'rp.jump.drop':     ['落地', 'Drop'],
     'rp.jump.r1':       ['R1', 'R1'],
@@ -436,6 +431,7 @@
 
     'rp.alive':         ['存活', 'Alive'],
     'rp.aliveN':        ['{n}/20 存活', '{n}/20 alive'],
+    'rp.aliveFull':     ['{sq}/{sqt} 队 · {pl}/{plt} 人', '{sq}/{sqt} squads · {pl}/{plt} alive'],
     'rp.kill':          ['淘汰', 'Eliminated'],
     'rp.win':           ['吃鸡', 'Won'],
 

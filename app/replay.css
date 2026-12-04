@@ -86,8 +86,28 @@
   font-weight:600;
 }
 #heroBadge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
   color:#b6bfd4;
 }
+.hb-it{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  white-space:nowrap;
+}
+.evo-dot{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:2px;
+  flex:0 0 auto;
+}
+.evo-0{background:#d4dae6}
+.evo-1{background:#4ea8ff}
+.evo-2{background:#b86bff}
+.evo-3{background:#ff4b4b}
 #aliveBadge:empty,
 #phaseBadge:empty,
 #heroBadge:empty{display:none}
@@ -624,6 +644,9 @@
 }
 .fc-pl.dead{opacity:.42}
 .fc-hero{
+  display:flex;
+  align-items:center;
+  gap:5px;
   font-size:var(--fs-xs);
   font-weight:650;
   color:var(--txt);
@@ -631,6 +654,15 @@
   overflow:hidden;
   text-overflow:ellipsis;
 }
+.fc-evo{
+  margin-left:auto;
+  font-size:var(--fs-xs);
+  font-weight:600;
+}
+.fc-evo.evo-t0{color:#d4dae6}
+.fc-evo.evo-t1{color:#4ea8ff}
+.fc-evo.evo-t2{color:#b86bff}
+.fc-evo.evo-t3{color:#ff4b4b}
 .fc-id{
   font-size:var(--fs-xs);
   color:var(--dim);
