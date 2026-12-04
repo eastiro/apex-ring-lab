@@ -4,16 +4,17 @@
    -------------------------------------------------------------------------
    Full-match 60-player 2D tactical playback for all 942 ALGS Year 6 pro
    matches, built for macro rotation study and weak-side scouting:
-     - Streams compact per-match .bin.gz trajectories (~15 KB / match)
+     - Streams compact per-match .bin.gz trajectories (~33 KB / match)
        with 60fps sub-frame linear interpolation across all 20 squads.
-     - Highlights Focus Team (3 players + trails + squad links + hero tags)
-       and optional Compare Team, while keeping the remaining 18-19 squads
-       as clean low-clutter dots so strong-side vs weak-side space is
-       immediately legible.
+     - Highlights Focus Team (3 players + segmented ground trails + squad
+       links + hero tags) and optional Compare Team, while keeping the
+       remaining 18-19 squads as clean low-clutter dots so strong-side vs
+       weak-side space is immediately legible.
      - Real-time ring shrink synced to exact match timestamps (tStart/tEnd),
-       plus optional in-browser LightGBM+MLP final-ring contour overlay.
-     - Built-in "POI Specialists" textbook shortcuts + full team/POI/stage
-       filters + click-on-map squad switching + URL deep-linking.
+       one-click Zone Auto-Frame (Z), and optional in-browser LightGBM+MLP
+       final-ring contour overlay.
+     - Tabbed sidebar (Matches & POI Specialists / Live 20-Team Lobby) +
+       sticky layer dock + URL deep-linking (?map&match&team&t).
    ========================================================================= */
 
 const W = 16384;
@@ -23,6 +24,8 @@ const C_RING_CUR = '#e8ecf5';    // Active safe zone boundary
 const C_RING_NEXT = '#38d39f';   // Next zone dashed preview
 const C_FINAL = '#ffb020';       // Endgame target marker
 const WOLVES_CANON = 'GuangZhou Wolves';
+const LANDING_SETTLE_T = 45;     // Start full ground trails after dropship touchdown
+const MAX_STEP_JUMP = 1800;      // Break trail on dropship/respawn/phase-runner warps
 
 const OTHER_PALETTE = [
   '#7c8da8', '#8f9bb3', '#6f9eb5', '#87a89c', '#9c92b8',
@@ -30,38 +33,49 @@ const OTHER_PALETTE = [
 ];
 
 const S = {
-  data: null,           // RING_DATA (maps, pois, scope)
+  data: null,
   scope: null,
-  idx: null,            // replays/index.json
+  idx: null,
   map: null,
   img: null,
   imgReady: false,
 
+  // Sidebar tab & sort
+  panelTab: 'browse',   // 'browse' | 'lobby'
+  matchSort: 'best',    // 'best' | 'latest'
+
   // Filters
-  filterTeam: '',       // canonical team name or ''
-  filterPoi: '',        // poi_en or ''
+  filterTeam: '',
+  filterPoi: '',
   filterStage: 'all',   // 'all' | 'S1' | 'S2' | 'playoffs'
-  activeSpecKey: '',    // `${team}|${poi_en}` when clicked from specialist list
+  activeSpecKey: '',    // `${team}|${poi_en}` when picked from specialist textbook
   filteredMatches: [],
 
   // Active loaded replay
   matchId: null,
-  matchMeta: null,      // entry from idx.matches
-  replay: null,         // decoded replay object
-  replayCache: new Map(), // gid -> decoded replay (LRU up to 16)
+  matchMeta: null,
+  replay: null,
+  replayCache: new Map(),
   loadingReplay: false,
 
   // Squad focus
-  focusTeam: '',        // canonical name
-  compareTeam: '',      // optional 2nd canonical name
-  hoverTeam: null,      // { team, sx, sy, alive }
+  focusTeam: '',
+  compareTeam: '',
+  hoverTeam: null,
 
   // Playback state
-  t: 35,                // current match time in seconds
+  t: 35,
   dur: 1200,
   playing: false,
-  speed: 20,            // 5 | 10 | 20 | 40
+  speed: 20,
   lastTs: 0,
+
+  // Camera
+  autoZone: false,
+  view: { scale: 0.05, ox: 0, oy: 0 },
+  cw: 1, ch: 1, dpr: 1,
+  drag: null,
+  standingsTick: -1,
 
   // Layers
   layers: {
@@ -74,18 +88,11 @@ const S = {
   },
 
   // Optional ML overlay cache
-  mlCache: new Map(),   // `${matchId}|${ringLevel}` -> ml result
+  mlCache: new Map(),
   mlPendingKey: '',
   mlResult: null,
   mlCanvas: null,
   mlCanvasKey: '',
-
-  // Viewport & interaction
-  view: { scale: 0.05, ox: 0, oy: 0 },
-  cw: 1, ch: 1, dpr: 1,
-  drag: null,
-  pinch: null,
-  standingsTick: -1,
 };
 
 const $ = id => document.getElementById(id);
@@ -170,6 +177,7 @@ function shortTeam(name) {
     'PVISION': 'PV',
   };
   if (map[name]) return map[name];
+  if (name.toLowerCase().includes('kinotrope')) return 'KNT';
   const parts = name.trim().split(/\s+/);
   if (parts.length >= 2) {
     return (parts[0][0] + parts[1].slice(0, 3)).toUpperCase();
@@ -187,7 +195,6 @@ function shortHero(ch) {
     'Bloodhound': 'BLD', 'Seer': 'SER', 'Horizon': 'HRZ', 'Caustic': 'CAU',
     'Mad Maggie': 'MAG', 'Lifeline': 'LL', 'Loba': 'LOB', 'Conduit': 'CON',
     'Mirage': 'MIR', 'Revenant': 'REV', 'Vantage': 'VNT', 'Octane': 'OCT',
-    'Octane ': 'OCT', 'Skirmisher': 'SKR',
   };
   return m[ch] || ch.slice(0, 3).toUpperCase();
 }
@@ -195,7 +202,7 @@ function shortHero(ch) {
 /* ----------------------------------------------------------- boot -------- */
 async function boot() {
   if (window.I18N) I18N.applyStatic();
-  document.title = tr('rp.pageTitle', 'ALGS 战术回放 · Tactical Replay', 'ALGS Tactical Replay · Ring Lab');
+  document.title = tr('rp.pageTitle', 'ALGS 战术回放 · Ring Lab', 'ALGS Tactical Replay · Ring Lab');
 
   bindShell();
   bindUI();
@@ -211,7 +218,6 @@ async function boot() {
     return;
   }
 
-  // Resolve initial map & optional URL params
   const urlP = new URLSearchParams(location.search);
   const codes = Object.keys(S.data.maps);
   const wantMap = urlP.get('map') || (window.I18N && (I18N.paramMap() || I18N.storedMap())) || '';
@@ -222,6 +228,7 @@ async function boot() {
 
   const wantTeam = urlP.get('team') || '';
   const wantMatch = urlP.get('match') || '';
+  const wantT = urlP.has('t') ? Number(urlP.get('t')) : null;
   if (wantTeam) S.filterTeam = wantTeam;
 
   buildScopeLine();
@@ -232,12 +239,14 @@ async function boot() {
   buildRingJumps();
   syncLayerButtons();
   syncSpeedButtons();
+  syncSortButtons();
+  syncPanelTabs();
 
   resize();
   await loadMapImage(S.map);
   fitView();
 
-  onMapReady(wantMatch, wantTeam);
+  await onMapReady(wantMatch, wantTeam, wantT);
   requestAnimationFrame(tick);
 }
 
@@ -283,7 +292,6 @@ function decodeReplayBinary(buf) {
   const div = hdr.div || 4;
   let off = 4 + headLen;
 
-  // Assign deterministic palette index for other teams
   const teams = hdr.teams || [];
   for (let ti = 0; ti < teams.length; ti++) {
     const team = teams[ti];
@@ -312,7 +320,6 @@ function decodeReplayBinary(buf) {
     }
   }
 
-  // Sort rings by level
   const rings = (hdr.rings || []).slice().sort((a, b) => a.l - b.l);
 
   return {
@@ -329,7 +336,6 @@ function decodeReplayBinary(buf) {
 async function fetchReplay(gid) {
   if (S.replayCache.has(gid)) {
     const cached = S.replayCache.get(gid);
-    // refresh LRU order
     S.replayCache.delete(gid);
     S.replayCache.set(gid, cached);
     return cached;
@@ -349,7 +355,7 @@ async function fetchReplay(gid) {
 }
 
 /* ------------------------------------------------------- match selection -- */
-async function onMapReady(wantMatch, wantTeam) {
+async function onMapReady(wantMatch, wantTeam, wantT) {
   populatePoiSelect();
   renderSpecialists();
   if (wantTeam) {
@@ -357,6 +363,7 @@ async function onMapReady(wantMatch, wantTeam) {
     const inp = $('teamSearch');
     if (inp) inp.value = wantTeam;
   }
+  updateWolvesBtnState();
   applyFilters();
 
   let targetMeta = null;
@@ -375,10 +382,9 @@ async function onMapReady(wantMatch, wantTeam) {
   }
 
   if (!targetMeta) {
-    // Auto-select top specialist on current map if no filter active, else first filtered match
     const specs = (S.idx.specialists && S.idx.specialists[S.map]) || [];
     if (!S.filterTeam && !S.filterPoi && specs.length) {
-      selectSpecialist(specs[0], false);
+      await selectSpecialist(specs[0], false);
       return;
     }
     targetMeta = S.filteredMatches[0] || null;
@@ -386,7 +392,7 @@ async function onMapReady(wantMatch, wantTeam) {
 
   if (targetMeta) {
     const focus = S.filterTeam || targetMeta.w || '';
-    await openMatch(targetMeta, focus, false);
+    await openMatch(targetMeta, focus, false, wantT);
   } else {
     renderHudEmpty();
   }
@@ -394,13 +400,24 @@ async function onMapReady(wantMatch, wantTeam) {
 
 async function switchMap(code) {
   if (S.map === code) return;
+  const wasSpec = !!S.activeSpecKey;
   S.map = code;
   S.playing = false;
   S.filterPoi = '';
   S.activeSpecKey = '';
+  // If user was browsing a map-specific specialist textbook card, clear old team
+  // so the new map opens its own #1 specialist automatically.
+  // If user explicitly picked Wolves or typed a team, preserve across maps.
+  if (wasSpec) {
+    S.filterTeam = '';
+    if ($('teamSearch')) $('teamSearch').value = '';
+  }
   if (window.I18N) I18N.rememberMap(code);
   updateMapChipHighlight();
+  updateWolvesBtnState();
   await loadMapImage(code);
+  S.autoZone = false;
+  syncZoomRingBtn();
   fitView();
   populatePoiSelect();
   renderSpecialists();
@@ -416,6 +433,7 @@ async function switchMap(code) {
     S.matchId = null;
     S.matchMeta = null;
     renderStandings();
+    renderFocusCard();
     renderHudEmpty();
   }
 }
@@ -424,31 +442,18 @@ async function selectSpecialist(sp, autoplay) {
   S.filterTeam = sp.team;
   S.filterPoi = sp.poi_en;
   S.activeSpecKey = sp.team + '|' + sp.poi_en;
-  const inp = $('teamSearch');
-  if (inp) inp.value = sp.team;
-  const sel = $('poiSelect');
-  if (sel) sel.value = sp.poi_en;
+  if ($('teamSearch')) $('teamSearch').value = sp.team;
+  if ($('poiSelect')) $('poiSelect').value = sp.poi_en;
   updateWolvesBtnState();
   renderSpecialists();
   applyFilters();
 
-  // Pick best match (prefer #1 win, then lowest placement, then newest)
-  const list = S.filteredMatches;
-  if (list.length) {
-    const teamIdx = S.idx.teams.indexOf(sp.team);
-    const ranked = list.slice().sort((a, b) => {
-      const pa = teamRowInMeta(a, teamIdx);
-      const pb = teamRowInMeta(b, teamIdx);
-      const pla = pa ? pa[2] : 20;
-      const plb = pb ? pb[2] : 20;
-      if (pla !== plb) return pla - plb;
-      return (b.d || '').localeCompare(a.d || '');
-    });
-    await openMatch(ranked[0], sp.team, !!autoplay);
+  if (S.filteredMatches.length) {
+    await openMatch(S.filteredMatches[0], sp.team, !!autoplay);
   }
 }
 
-async function openMatch(meta, preferFocus, autoplay) {
+async function openMatch(meta, preferFocus, autoplay, wantT) {
   if (!meta) return;
   S.loadingReplay = true;
   S.playing = false;
@@ -466,21 +471,21 @@ async function openMatch(meta, preferFocus, autoplay) {
       if (window.I18N) I18N.rememberMap(S.map);
       updateMapChipHighlight();
       await loadMapImage(S.map);
-      fitView();
     }
     const rep = await fetchReplay(meta.id);
-    if (S.matchId !== meta.id) return; // superseded by newer click
+    if (S.matchId !== meta.id) return;
     S.replay = rep;
     S.dur = rep.dur || meta.dur || 1200;
-    S.t = Math.min(35, S.dur * 0.05);
+    S.t = (wantT != null && !Number.isNaN(wantT))
+      ? clamp(wantT, 0, S.dur)
+      : Math.min(45, S.dur * 0.06);
     S.loadingReplay = false;
 
-    // Pick Focus Team
     const hasPrefer = preferFocus && rep.teams.some(t => t.name === preferFocus);
     if (hasPrefer) {
       S.focusTeam = preferFocus;
     } else if (S.focusTeam && rep.teams.some(t => t.name === S.focusTeam)) {
-      // keep existing focus team
+      // keep focus team
     } else {
       const winTeam = rep.teams.find(t => t.win) || rep.teams[0];
       S.focusTeam = winTeam ? winTeam.name : '';
@@ -493,10 +498,12 @@ async function openMatch(meta, preferFocus, autoplay) {
     updateHud();
     buildLegend();
     buildRingJumps();
+    renderFocusCard();
     renderStandings();
     renderMatchList();
     syncTimelineUI();
-    fitView();
+    if (S.autoZone) frameActiveZone(true);
+    else fitView();
 
     if (S.layers.ml) refreshMlOverlay();
     if (autoplay) {
@@ -526,12 +533,12 @@ function applyFilters() {
   const rawQ = (S.filterTeam || '').trim();
   const qLow = rawQ.toLowerCase();
 
-  // Exact canonical match or substring match
+  let exactTeamIdx = -1;
   let matchTeamIndices = null;
   if (rawQ) {
-    const exactIdx = S.idx.teams.findIndex(t => t.toLowerCase() === qLow);
-    if (exactIdx >= 0) {
-      matchTeamIndices = new Set([exactIdx]);
+    exactTeamIdx = S.idx.teams.findIndex(t => t.toLowerCase() === qLow);
+    if (exactTeamIdx >= 0) {
+      matchTeamIndices = new Set([exactTeamIdx]);
     } else {
       matchTeamIndices = new Set();
       for (let i = 0; i < S.idx.teams.length; i++) {
@@ -550,7 +557,7 @@ function applyFilters() {
     if (matchTeamIndices || wantPoiIdx >= 0) {
       let ok = false;
       for (let i = 0; i < m.t.length; i++) {
-        const row = m.t[i]; // [teamIdx, poiIdx, pl, pp]
+        const row = m.t[i];
         const teamOk = !matchTeamIndices || matchTeamIndices.has(row[0]);
         const poiOk = wantPoiIdx < 0 || row[1] === wantPoiIdx;
         if (teamOk && poiOk) { ok = true; break; }
@@ -560,10 +567,37 @@ function applyFilters() {
     out.push(m);
   }
 
-  // Newest first
-  out.sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+  if (S.matchSort === 'best' && exactTeamIdx >= 0) {
+    out.sort((a, b) => {
+      const ra = teamRowInMeta(a, exactTeamIdx);
+      const rb = teamRowInMeta(b, exactTeamIdx);
+      const pa = ra ? ra[2] : 20;
+      const pb = rb ? rb[2] : 20;
+      if (pa !== pb) return pa - pb;
+      return (b.d || '').localeCompare(a.d || '');
+    });
+  } else {
+    out.sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+  }
+
   S.filteredMatches = out;
   renderMatchList();
+}
+
+function clearFilters() {
+  S.filterTeam = '';
+  S.filterPoi = '';
+  S.filterStage = 'all';
+  S.activeSpecKey = '';
+  if ($('teamSearch')) $('teamSearch').value = '';
+  if ($('poiSelect')) $('poiSelect').value = '';
+  const sc = $('stageChips');
+  if (sc) {
+    for (const x of sc.querySelectorAll('.chip')) x.classList.toggle('on', x.dataset.st === 'all');
+  }
+  updateWolvesBtnState();
+  renderSpecialists();
+  applyFilters();
 }
 
 /* ----------------------------------------------------------- UI builders - */
@@ -572,7 +606,7 @@ function buildScopeLine() {
   const n = S.idx ? S.idx.match_count : S.data.matches.length;
   const sl = $('srcLine');
   if (sl) {
-    sl.textContent = tr('rp.src', '{n} 场 60 人完整轨迹 · 4 图', '{n} full 60-player replays · 4 maps', { n });
+    sl.textContent = tr('rp.src', '{n} 场 · 60 人全程轨迹', '{n} games · 60 players tracked', { n });
   }
   const el = $('scopeLine');
   if (el) {
@@ -613,7 +647,6 @@ function buildTeamDatalist() {
   const dl = $('teamDatalist');
   if (!dl || !S.idx) return;
   dl.innerHTML = '';
-  // Put Sapporo 40 teams first
   const grps = S.idx.team_groups || {};
   const sorted = S.idx.teams.slice().sort((a, b) => {
     const ga = grps[a] ? 0 : 1;
@@ -636,7 +669,7 @@ function populatePoiSelect() {
   sel.innerHTML = '';
   const allOpt = document.createElement('option');
   allOpt.value = '';
-  allOpt.textContent = tr('rp.allPoi', '全部落点', 'All drop POIs');
+  allOpt.textContent = tr('rp.allPoi', '全部落点', 'All landings');
   sel.appendChild(allOpt);
   const sorted = list.slice().sort((a, b) => poiLabel(a[0], a[1]).localeCompare(poiLabel(b[0], b[1]), isZh() ? 'zh' : 'en'));
   for (const [en, zh] of sorted) {
@@ -653,8 +686,8 @@ function buildStageChips() {
   if (!host) return;
   const defs = [
     ['all', tr('rp.stage.all', '全部', 'All')],
-    ['S2', tr('rp.stage.s2', 'S2', 'Split 2')],
-    ['S1', tr('rp.stage.s1', 'S1', 'Split 1')],
+    ['S2', tr('rp.stage.s2', 'Split 2', 'Split 2')],
+    ['S1', tr('rp.stage.s1', 'Split 1', 'Split 1')],
     ['playoffs', tr('rp.stage.po', '季后赛', 'Playoffs')],
   ];
   host.innerHTML = '';
@@ -678,18 +711,42 @@ function updateWolvesBtnState() {
   wb.classList.toggle('on', S.filterTeam === WOLVES_CANON && !S.filterPoi);
 }
 
+function syncPanelTabs() {
+  const tabs = $('panelTabs');
+  if (tabs) {
+    for (const b of tabs.querySelectorAll('button[data-ptab]')) {
+      b.classList.toggle('on', b.dataset.ptab === S.panelTab);
+    }
+  }
+  if ($('tabBrowse')) $('tabBrowse').hidden = S.panelTab !== 'browse';
+  if ($('tabLobby')) $('tabLobby').hidden = S.panelTab !== 'lobby';
+}
+
+function syncSortButtons() {
+  const seg = $('sortSeg');
+  if (!seg) return;
+  for (const b of seg.querySelectorAll('button[data-sort]')) {
+    b.classList.toggle('on', b.dataset.sort === S.matchSort);
+  }
+}
+
+function syncZoomRingBtn() {
+  const b = $('btnZoomRing');
+  if (b) b.classList.toggle('on', !!S.autoZone);
+}
+
 function renderSpecialists() {
   const host = $('specList');
   if (!host || !S.idx) return;
   const specs = (S.idx.specialists && S.idx.specialists[S.map]) || [];
   host.innerHTML = '';
-  for (const sp of specs.slice(0, 8)) {
+  for (const sp of specs.slice(0, 10)) {
     const key = sp.team + '|' + sp.poi_en;
     const btn = document.createElement('button');
     btn.className = 'spec-card' + (S.activeSpecKey === key ? ' on' : '');
     const grpTag = sp.grp ? `<span class="spec-grp">${esc(sp.grp)}</span>` : '';
     const t5Pct = sp.top5 <= sp.n ? Math.round((sp.top5 / Math.max(1, sp.n)) * 100) : Math.round(sp.top5);
-    const winTxt = sp.wins > 0 ? tr('rp.spec.win', '{w}鸡', '{w}W', { w: sp.wins }) : tr('rp.spec.t5', '前五 {p}%', 'T5 {p}%', { p: t5Pct });
+    const winTxt = sp.wins > 0 ? tr('rp.spec.win', '{w} 鸡', '{w}W', { w: sp.wins }) : tr('rp.spec.t5', '前五 {p}%', 'T5 {p}%', { p: t5Pct });
     btn.innerHTML =
       `<div class="spec-top"><span class="spec-team">${esc(sp.team)}</span>${grpTag}<span class="spec-pp">${sp.avg_pp.toFixed(2)}</span></div>` +
       `<div class="spec-sub"><span class="spec-poi">${esc(poiLabel(sp.poi_en, sp.poi_zh))}</span>` +
@@ -704,10 +761,10 @@ function renderMatchList() {
   const note = $('matchNote');
   if (!host) return;
   const list = S.filteredMatches;
-  if (note) note.textContent = list.length + (isZh() ? ' 场' : ' games');
+  if (note) note.textContent = list.length + (isZh() ? ' 场' : 'g');
 
   if (!list.length) {
-    host.innerHTML = `<div class="rp-empty">${esc(tr('rp.noMatch', '当前筛选下无对局', 'No matches for this filter'))}</div>`;
+    host.innerHTML = `<div class="rp-empty">${esc(tr('rp.noMatch', '该筛选下暂无对局', 'No match in this filter'))}</div>`;
     return;
   }
 
@@ -716,7 +773,7 @@ function renderMatchList() {
   const mapPois = (S.idx.pois && S.idx.pois[S.map]) || [];
 
   const frag = document.createDocumentFragment();
-  const limit = Math.min(list.length, 60);
+  const limit = Math.min(list.length, 80);
   for (let i = 0; i < limit; i++) {
     const m = list[i];
     const row = document.createElement('button');
@@ -739,13 +796,32 @@ function renderMatchList() {
   host.appendChild(frag);
 }
 
+function renderFocusCard() {
+  const host = $('focusCard');
+  if (!host) return;
+  if (!S.replay) { host.innerHTML = ''; return; }
+  const team = S.replay.teams.find(t => t.name === S.focusTeam);
+  if (!team) { host.innerHTML = ''; return; }
+  const playersHtml = team.players.map(p => {
+    const dead = isPlayerDeadAt(p, team, S.t);
+    return `<div class="fc-pl${dead ? ' dead' : ''}">` +
+      `<div class="fc-hero">${esc(p.char || '—')}</div>` +
+      `<div class="fc-id">${esc(p.name || '—')}</div>` +
+    `</div>`;
+  }).join('');
+  host.innerHTML =
+    `<div class="fc-head"><span class="fc-name">${esc(team.name)} #${team.pl}</span>` +
+    `<span class="fc-poi">${esc(poiLabel(team.poi, team.poi_zh))}</span></div>` +
+    `<div class="fc-roster">${playersHtml}</div>`;
+}
+
 function renderStandings() {
   const host = $('standList');
   const note = $('standNote');
   if (!host) return;
   if (!S.replay) {
     host.innerHTML = '';
-    if (note) note.textContent = '—';
+    if (note) note.textContent = '';
     return;
   }
 
@@ -790,9 +866,10 @@ function renderStandings() {
   }
   host.innerHTML = '';
   host.appendChild(frag);
-  if (note) note.textContent = tr('rp.aliveN', '{n}/20 存活', '{n}/20 alive', { n: aliveSquads });
+  if (note) note.textContent = aliveSquads + '/20';
   const ab = $('aliveBadge');
   if (ab) ab.textContent = tr('rp.aliveN', '{n}/20 存活', '{n}/20 alive', { n: aliveSquads });
+  updatePhaseBadge();
 }
 
 function setFocusTeam(name) {
@@ -800,6 +877,7 @@ function setFocusTeam(name) {
   if (S.compareTeam === name) S.compareTeam = '';
   S.focusTeam = name;
   updateHud();
+  renderFocusCard();
   renderStandings();
   buildLegend();
 }
@@ -816,9 +894,30 @@ function setCompareTeam(name) {
   buildLegend();
 }
 
+function updatePhaseBadge() {
+  const pb = $('phaseBadge');
+  if (!pb || !S.replay) {
+    if (pb) pb.textContent = '';
+    return;
+  }
+  const rs = ringStateAt(S.replay.rings, S.t);
+  if (S.t < 45) {
+    pb.textContent = tr('rp.phase.drop', '落地搜刮', 'Drop');
+  } else if (rs.current && rs.current.shrinking) {
+    pb.textContent = rs.current.l >= 6
+      ? tr('rp.phase.end', '终圈决战', 'Endgame')
+      : tr('rp.phase.shrink', 'R{l} 缩圈中', 'R{l} closing', { l: rs.current.l });
+  } else if (rs.next) {
+    pb.textContent = tr('rp.phase.wait', '等待 R{l}', 'Pre-R{l}', { l: rs.next.l });
+  } else {
+    pb.textContent = tr('rp.phase.end', '终圈决战', 'Endgame');
+  }
+}
+
 function updateHud() {
   const mt = $('matchTitle');
   const mm = $('matchMeta');
+  const hb = $('heroBadge');
   if (!S.replay || !S.matchMeta) {
     renderHudEmpty();
     return;
@@ -836,12 +935,19 @@ function updateHud() {
     const split = m.s === 'Y6-Split1' ? 'Y6 Split 1' : 'Y6 Split 2';
     mm.textContent = `${m.d || ''} · ${split} · ${m.rg || ''} · ${tr('scout.finalPoi', '终圈', 'Final')} ${fin}`;
   }
+  if (hb) {
+    const heroes = focus ? focus.players.map(p => p.char || '').filter(Boolean) : [];
+    hb.textContent = heroes.length ? heroes.join(' / ') : '';
+  }
+  updatePhaseBadge();
 }
 
 function renderHudEmpty() {
-  if ($('matchTitle')) $('matchTitle').textContent = tr('rp.empty', '选择左侧或右侧对局开始回放', 'Select a match to start replay');
+  if ($('matchTitle')) $('matchTitle').textContent = tr('rp.empty', '先选一场对局', 'Select a match to start');
   if ($('matchMeta')) $('matchMeta').textContent = '';
   if ($('aliveBadge')) $('aliveBadge').textContent = '';
+  if ($('phaseBadge')) $('phaseBadge').textContent = '';
+  if ($('heroBadge')) $('heroBadge').textContent = '';
 }
 
 function buildRingJumps() {
@@ -849,14 +955,13 @@ function buildRingJumps() {
   if (!host) return;
   host.innerHTML = '';
 
-  const jumps = [{ key: 'drop', label: tr('rp.jump.drop', '落地', 'Drop'), t: 35 }];
+  const jumps = [{ key: 'drop', label: tr('rp.jump.drop', '落地', 'Drop'), t: 45 }];
   const rings = S.replay ? S.replay.rings : [];
   for (let l = 1; l <= 6; l++) {
     const r = rings.find(x => x.l === l);
     if (!r) continue;
-    // Jump right before ring starts shrinking (so you see rotation into it)
-    const jt = l === 1 ? Math.max(40, (r.ts || 120) - 20) : Math.max(0, (r.ts || 0) - 10);
-    jumps.push({ key: 'r' + l, label: l === 6 ? 'R6' : 'R' + l, t: jt, level: l });
+    const jt = l === 1 ? Math.max(45, (r.ts || 120) - 10) : Math.max(0, (r.ts || 0) - 10);
+    jumps.push({ key: 'r' + l, label: 'R' + l, t: jt, level: l });
   }
 
   for (const j of jumps) {
@@ -868,7 +973,9 @@ function buildRingJumps() {
       S.t = clamp(j.t, 0, S.dur);
       syncTimelineUI();
       S.standingsTick = -1;
+      renderFocusCard();
       renderStandings();
+      if (S.autoZone) frameActiveZone(true);
       if (S.layers.ml) refreshMlOverlay();
     };
     host.appendChild(b);
@@ -885,8 +992,8 @@ function buildLegend() {
   if (S.compareTeam) {
     items.push(`<span class="lg-it"><i style="background:${C_COMPARE}"></i>${esc(shortTeam(S.compareTeam))}</span>`);
   }
-  items.push(`<span class="lg-it"><i style="background:#8f9bb3"></i>${esc(tr('rp.leg.other', '其余队伍', 'Other squads'))}</span>`);
-  items.push(`<span class="lg-it"><i class="ring" style="border-color:${C_RING_NEXT}"></i>${esc(tr('rp.leg.next', '下一圈', 'Next zone'))}</span>`);
+  items.push(`<span class="lg-it"><i style="background:#8f9bb3"></i>${esc(tr('rp.leg.other', '其余战队', 'Other teams'))}</span>`);
+  items.push(`<span class="lg-it"><i class="ring" style="border-color:${C_RING_NEXT}"></i>${esc(tr('rp.leg.next', '下一圈', 'Next ring'))}</span>`);
   host.innerHTML = items.join('');
 }
 
@@ -909,7 +1016,6 @@ function syncTimelineUI() {
   if (trEl) {
     trEl.textContent = fmtTime(S.t) + ' / ' + fmtTime(S.dur);
   }
-  // Highlight current active ring jump
   const host = $('ringJumps');
   if (host && S.replay) {
     const curL = activeRingLevelAt(S.replay.rings, S.t);
@@ -971,10 +1077,13 @@ function samplePlayerAt(player, step, t) {
   const i0 = Math.floor(f);
   const i1 = Math.min(nF - 1, i0 + 1);
   const a = f - i0;
-  return {
-    x: player.xs[i0] + (player.xs[i1] - player.xs[i0]) * a,
-    y: player.ys[i0] + (player.ys[i1] - player.ys[i0]) * a,
-  };
+  const x0 = player.xs[i0], y0 = player.ys[i0];
+  const x1 = player.xs[i1], y1 = player.ys[i1];
+  // Don't linearly smear across a huge warp jump
+  if (Math.hypot(x1 - x0, y1 - y0) > MAX_STEP_JUMP) {
+    return a < 0.5 ? { x: x0, y: y0 } : { x: x1, y: y1 };
+  }
+  return { x: x0 + (x1 - x0) * a, y: y0 + (y1 - y0) * a };
 }
 
 function activeRingLevelAt(rings, t) {
@@ -986,7 +1095,6 @@ function activeRingLevelAt(rings, t) {
   return lv;
 }
 
-/* Compute exact active safe-zone boundary & next dashed preview ring at t */
 function ringStateAt(rings, t) {
   if (!rings || !rings.length) return { current: null, next: null, knownLevel: 0 };
 
@@ -994,10 +1102,8 @@ function ringStateAt(rings, t) {
   let next = null;
   let knownLevel = 0;
 
-  // Before R1 finishes closing
   const r1 = rings[0];
   if (t < r1.ts) {
-    // R1 is revealed on minimap right after initial drop (~30s)
     if (t >= 20) {
       next = { l: r1.l, x: r1.x, y: r1.y, r: r1.r };
       knownLevel = 1;
@@ -1054,14 +1160,14 @@ async function refreshMlOverlay() {
   }
 
   const rs = ringStateAt(S.replay.rings, S.t);
-  const k = clamp(rs.knownLevel || 1, 1, 4); // ML predicts final ring from R1..R4
+  const k = clamp(rs.knownLevel || 1, 1, 4);
   const key = S.replay.id + '|' + k;
 
   if (S.mlCache.has(key)) {
     S.mlResult = S.mlCache.get(key);
     if (hud) {
       hud.hidden = false;
-      hud.textContent = tr('rp.ml.ready', 'ML 终圈热区 · 基于 R1–R{k}', 'ML Final Zone · R1–R{k}', { k });
+      hud.textContent = tr('rp.ml.ready', 'ML 终圈就绪 · 基于 R1–R{k}', 'ML final ring ready · from R1–R{k}', { k });
     }
     return;
   }
@@ -1070,7 +1176,7 @@ async function refreshMlOverlay() {
   S.mlPendingKey = key;
   if (hud) {
     hud.hidden = false;
-    hud.textContent = tr('rp.ml.calc', 'ML 计算中…', 'Computing ML…');
+    hud.textContent = tr('rp.ml.calc', '正在计算终圈', 'Computing final ring');
   }
 
   const placed = S.replay.rings
@@ -1089,14 +1195,14 @@ async function refreshMlOverlay() {
         S.mlResult = res;
         if (hud) {
           hud.hidden = false;
-          hud.textContent = tr('rp.ml.ready', 'ML 终圈热区 · 基于 R1–R{k}', 'ML Final Zone · R1–R{k}', { k });
+          hud.textContent = tr('rp.ml.ready', 'ML 终圈就绪 · 基于 R1–R{k}', 'ML final ring ready · from R1–R{k}', { k });
         }
       }
     }
   } catch (e) {
     if (hud) {
       hud.hidden = false;
-      hud.textContent = tr('rp.ml.fail', 'ML 模型暂不可用', 'ML unavailable');
+      hud.textContent = tr('rp.ml.fail', 'ML 叠层不可用', 'ML overlay unavailable');
     }
   } finally {
     if (S.mlPendingKey === key) S.mlPendingKey = '';
@@ -1120,7 +1226,6 @@ function buildMlHeatCanvas(res, key) {
     if (v < 8) continue;
     const f = v / 255;
     const o = i * 4;
-    // Soft blue -> purple -> amber ramp
     d[o]     = Math.round(78 + f * 177);
     d[o + 1] = Math.round(118 + f * 70 - f * f * 40);
     d[o + 2] = Math.round(255 - f * 165);
@@ -1157,16 +1262,48 @@ function resize() {
   cv.style.height = S.ch + 'px';
 }
 
-function fitView() {
+function viewportMargins() {
   const bar = $('playerBar');
-  const botReserve = bar ? Math.min(bar.offsetHeight + 16, S.ch * 0.25) : 72;
-  const topReserve = S.cw <= 900 ? 44 : 52;
+  const bot = bar ? Math.min(bar.offsetHeight + 22, S.ch * 0.28) : 76;
+  const top = S.cw <= 900 ? 52 : 66;
+  return { top, bot };
+}
+
+function fitView() {
+  const { top, bot } = viewportMargins();
   const availW = Math.max(120, S.cw - 24);
-  const availH = Math.max(120, S.ch - topReserve - botReserve);
+  const availH = Math.max(120, S.ch - top - bot);
   const sc = Math.min(availW / W, availH / W);
   S.view.scale = sc;
   S.view.ox = (S.cw - W * sc) / 2;
-  S.view.oy = topReserve + (availH - W * sc) / 2;
+  S.view.oy = top + (availH - W * sc) / 2;
+}
+
+function frameActiveZone(immediate) {
+  if (!S.replay) { fitView(); return; }
+  const rs = ringStateAt(S.replay.rings, S.t);
+  const z = (rs.current && rs.current.r > 20) ? rs.current : rs.next;
+  if (!z || z.r >= W * 0.42) {
+    fitView();
+    return;
+  }
+  const { top, bot } = viewportMargins();
+  const availW = Math.max(120, S.cw - 40);
+  const availH = Math.max(120, S.ch - top - bot - 16);
+  const padR = Math.max(z.r * 1.42, 950);
+  const targetScale = clamp(Math.min(availW / (padR * 2), availH / (padR * 2)), 0.03, 0.48);
+  const targetOx = S.cw / 2 - z.x * targetScale;
+  const targetOy = top + availH / 2 - z.y * targetScale;
+  if (immediate) {
+    S.view.scale = targetScale;
+    S.view.ox = targetOx;
+    S.view.oy = targetOy;
+  } else {
+    const k = 0.14;
+    S.view.scale += (targetScale - S.view.scale) * k;
+    S.view.ox += (targetOx - S.view.ox) * k;
+    S.view.oy += (targetOy - S.view.oy) * k;
+  }
 }
 
 /* ----------------------------------------------------------- main loop --- */
@@ -1180,11 +1317,12 @@ function tick(ts) {
       updatePlayButton();
     }
     syncTimelineUI();
+    if (S.autoZone) frameActiveZone(false);
 
-    // Update standings & ML at ~2Hz during playback (fast & zero GC churn)
     const bucket = Math.floor(S.t / 3);
     if (bucket !== S.standingsTick) {
       S.standingsTick = bucket;
+      renderFocusCard();
       renderStandings();
       if (S.layers.ml) refreshMlOverlay();
     }
@@ -1202,16 +1340,13 @@ function render() {
   ctx.save();
   ctx.scale(S.dpr, S.dpr);
 
-  // Background
   ctx.fillStyle = '#090b0f';
   ctx.fillRect(0, 0, S.cw, S.ch);
 
-  // Map image
   const p0 = toScreen(0, 0);
   const sz = W * S.view.scale;
   if (S.imgReady && S.img) {
     ctx.drawImage(S.img, p0.x, p0.y, sz, sz);
-    // Subtle dark veil so squad dots & trails pop cleanly
     ctx.fillStyle = 'rgba(9,11,15,0.22)';
     ctx.fillRect(p0.x, p0.y, sz, sz);
   } else {
@@ -1219,24 +1354,20 @@ function render() {
     ctx.fillRect(p0.x, p0.y, sz, sz);
   }
 
-  // POI polygons & labels
   if (S.data && S.map && S.data.maps[S.map]) {
     drawPois(ctx, S.data.maps[S.map].pois);
   }
 
-  // Optional ML final-ring heatmap + 50%/80% contours
   if (S.layers.ml && S.mlResult && S.replay) {
     drawMlOverlay(ctx, S.mlResult);
   }
 
-  // Replay layers
   if (S.replay) {
     const rs = ringStateAt(S.replay.rings, S.t);
     drawRings(ctx, rs, S.replay.rings);
     drawSquads(ctx, S.replay);
   }
 
-  // Hover tooltip
   if (S.hoverTeam) {
     drawHoverTooltip(ctx, S.hoverTeam);
   }
@@ -1310,7 +1441,6 @@ function drawMlOverlay(ctx, res) {
 
 function drawRings(ctx, rs, allRings) {
   const St = window.Stroke;
-  // Dark outside-zone vignette when active safe zone exists
   if (rs.current && rs.current.r > 2) {
     const c = toScreen(rs.current.x, rs.current.y);
     const rad = rs.current.r * S.view.scale;
@@ -1327,14 +1457,12 @@ function drawRings(ctx, rs, allRings) {
     }
   }
 
-  // Next zone dashed preview
   if (rs.next && rs.next.r > 2 && St) {
     const nc = toScreen(rs.next.x, rs.next.y);
     const nrad = rs.next.r * S.view.scale;
     St.circle(ctx, nc.x, nc.y, nrad, { color: C_RING_NEXT, width: 2.0, dash: [7, 5], halo: 0.72 });
   }
 
-  // Optional final zone reference target (R5 circle + R6 crosshair)
   if (S.layers.final && allRings && allRings.length) {
     const r5 = allRings.find(r => r.l === 5);
     const r6 = allRings.find(r => r.l === 6) || r5;
@@ -1364,13 +1492,11 @@ function drawSquads(ctx, rep) {
     }
   }
 
-  // 1. Draw other 18-19 squads first (low-clutter weak-side context)
   for (const team of otherTeams) {
     if (team.elimT != null && S.t >= team.elimT) continue;
     drawOtherSquad(ctx, team, step);
   }
 
-  // 2. Draw Compare Team, then Focus Team on top
   focusTeams.sort((a, b) => (a.name === S.focusTeam ? 1 : -1));
   for (const team of focusTeams) {
     const isFocus = team.name === S.focusTeam;
@@ -1388,14 +1514,12 @@ function drawOtherSquad(ctx, team, step) {
   }
   if (!pts.length) return;
 
-  // Squad centroid
   let cx = 0, cy = 0;
   for (const pt of pts) { cx += pt.x; cy += pt.y; }
   cx /= pts.length;
   cy /= pts.length;
 
   ctx.save();
-  // Subtle formation tether when zoomed in
   if (pts.length >= 2 && S.view.scale > 0.055) {
     ctx.strokeStyle = 'rgba(232,236,245,0.18)';
     ctx.lineWidth = 1;
@@ -1408,7 +1532,6 @@ function drawOtherSquad(ctx, team, step) {
     ctx.stroke();
   }
 
-  // Player dots (crisp dark outline + muted squad tint)
   const rad = S.view.scale > 0.09 ? 3.8 : 3.0;
   for (const pt of pts) {
     ctx.beginPath();
@@ -1421,7 +1544,6 @@ function drawOtherSquad(ctx, team, step) {
     ctx.fill();
   }
 
-  // Optional compact squad tag
   if (S.layers.allNames || S.view.scale > 0.11) {
     ctx.font = '600 12px Inter,system-ui,sans-serif';
     ctx.textAlign = 'center';
@@ -1435,40 +1557,53 @@ function drawOtherSquad(ctx, team, step) {
   ctx.restore();
 }
 
+function buildGroundTrailSegments(p, step, startT, endT) {
+  const fiStart = Math.max(0, Math.ceil(startT / step));
+  const fiEnd = Math.min(p.xs.length - 1, Math.floor(endT / step));
+  const segs = [];
+  let curSeg = [];
+  let prevX = null, prevY = null;
+
+  for (let fi = fiStart; fi <= fiEnd; fi++) {
+    const x = p.xs[fi], y = p.ys[fi];
+    if (prevX != null && Math.hypot(x - prevX, y - prevY) > MAX_STEP_JUMP) {
+      if (curSeg.length >= 2) segs.push(curSeg);
+      curSeg = [];
+    }
+    const s = toScreen(x, y);
+    curSeg.push([s.x, s.y]);
+    prevX = x; prevY = y;
+  }
+  const tail = samplePlayerAt(p, step, endT);
+  if (tail && (prevX == null || Math.hypot(tail.x - prevX, tail.y - prevY) <= MAX_STEP_JUMP)) {
+    const sc = toScreen(tail.x, tail.y);
+    curSeg.push([sc.x, sc.y]);
+  }
+  if (curSeg.length >= 2) segs.push(curSeg);
+  return segs;
+}
+
 function drawHighlightSquad(ctx, team, step, col, isFocus) {
   const elim = team.elimT != null && S.t >= team.elimT;
   const maxT = elim ? team.elimT : S.t;
   const trailMode = S.layers.trail;
 
-  // 1. Movement trails for each player
-  if (trailMode !== '0') {
-    const startT = trailMode === 'all' ? 20 : Math.max(20, maxT - 90);
-    const fiStart = Math.max(0, Math.floor(startT / step));
+  if (trailMode !== '0' && window.Stroke) {
+    const startT = trailMode === 'all' ? LANDING_SETTLE_T : Math.max(LANDING_SETTLE_T, maxT - 90);
     for (const p of team.players) {
       const pEndT = p.dieT != null ? Math.min(maxT, p.dieT) : maxT;
       if (pEndT <= startT || !p.xs.length) continue;
-      const fiEnd = Math.min(p.xs.length - 1, Math.floor(pEndT / step));
-      const trailPts = [];
-      for (let fi = fiStart; fi <= fiEnd; fi++) {
-        const s = toScreen(p.xs[fi], p.ys[fi]);
-        trailPts.push([s.x, s.y]);
-      }
-      const cur = samplePlayerAt(p, step, pEndT);
-      if (cur) {
-        const sc = toScreen(cur.x, cur.y);
-        trailPts.push([sc.x, sc.y]);
-      }
-      if (trailPts.length >= 2 && window.Stroke) {
-        Stroke.path(ctx, trailPts, {
+      const segs = buildGroundTrailSegments(p, step, startT, pEndT);
+      if (segs.length) {
+        Stroke.polylines(ctx, segs, {
           color: elim ? 'rgba(255,107,53,0.45)' : col,
-          width: isFocus ? 2.2 : 1.8,
+          width: isFocus ? 2.1 : 1.7,
           halo: 0.65,
         });
       }
     }
   }
 
-  // 2. Current player positions + formation triangle
   const alivePts = [];
   const deadPts = [];
   for (const p of team.players) {
@@ -1482,7 +1617,6 @@ function drawHighlightSquad(ctx, team, step, col, isFocus) {
   }
 
   ctx.save();
-  // Squad formation link lines
   if (alivePts.length >= 2) {
     ctx.strokeStyle = col;
     ctx.globalAlpha = 0.55;
@@ -1499,7 +1633,6 @@ function drawHighlightSquad(ctx, team, step, col, isFocus) {
     ctx.globalAlpha = 1;
   }
 
-  // Dead markers (X)
   for (const d of deadPts) {
     const r = 4.5;
     ctx.strokeStyle = 'rgba(9,11,15,0.9)';
@@ -1518,8 +1651,8 @@ function drawHighlightSquad(ctx, team, step, col, isFocus) {
     ctx.globalAlpha = 1;
   }
 
-  // Living player markers + hero codes
   const pr = isFocus ? 5.5 : 4.8;
+  const drawnHeroLabels = [];
   for (const a of alivePts) {
     ctx.beginPath();
     ctx.arc(a.x, a.y, pr + 2.2, 0, Math.PI * 2);
@@ -1535,18 +1668,24 @@ function drawHighlightSquad(ctx, team, step, col, isFocus) {
     ctx.fill();
 
     if (S.view.scale > 0.075 && a.p._hero) {
+      let ly = a.y + pr + 3;
+      for (const prev of drawnHeroLabels) {
+        if (Math.abs(a.x - prev.x) < 28 && Math.abs(ly - prev.y) < 13) {
+          ly = prev.y + 13;
+        }
+      }
+      drawnHeroLabels.push({ x: a.x, y: ly });
       ctx.font = '600 12px Inter,system-ui,sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(9,11,15,0.9)';
-      ctx.strokeText(a.p._hero, a.x, a.y + pr + 3);
+      ctx.strokeText(a.p._hero, a.x, ly);
       ctx.fillStyle = '#e8ecf5';
-      ctx.fillText(a.p._hero, a.x, a.y + pr + 3);
+      ctx.fillText(a.p._hero, a.x, ly);
     }
   }
 
-  // Squad pill label above centroid
   const refPts = alivePts.length ? alivePts : deadPts;
   if (refPts.length) {
     let cx = 0, cy = Infinity;
@@ -1672,6 +1811,37 @@ function pickSquadAt(mx, my) {
   return best;
 }
 
+/* --------------------------------------------------- share link ---------- */
+async function copyShareLink() {
+  const btn = $('btnShare');
+  const u = new URL(location.href);
+  if (window.I18N) u.searchParams.set('lang', I18N.lang);
+  if (S.map) u.searchParams.set('map', S.map);
+  if (S.matchId) u.searchParams.set('match', S.matchId);
+  if (S.focusTeam) u.searchParams.set('team', S.focusTeam);
+  u.searchParams.set('t', String(Math.round(S.t)));
+  const url = u.toString();
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  if (btn) {
+    const orig = tr('rp.share', '复制链接', 'Share');
+    btn.textContent = tr('rp.copied', '已复制', 'Copied');
+    btn.classList.add('ok');
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove('ok');
+    }, 1400);
+  }
+}
+
 /* --------------------------------------------------- UI & events --------- */
 function bindShell() {
   const sw = $('langSw');
@@ -1692,7 +1862,42 @@ function bindShell() {
 }
 
 function bindUI() {
-  window.addEventListener('resize', () => { resize(); fitView(); });
+  window.addEventListener('resize', () => {
+    resize();
+    if (S.autoZone) frameActiveZone(true);
+    else fitView();
+  });
+
+  // Panel tabs
+  const tabs = $('panelTabs');
+  if (tabs) {
+    for (const b of tabs.querySelectorAll('button[data-ptab]')) {
+      b.onclick = () => {
+        S.panelTab = b.dataset.ptab;
+        syncPanelTabs();
+      };
+    }
+  }
+
+  // Sort toggle
+  const sseg = $('sortSeg');
+  if (sseg) {
+    for (const b of sseg.querySelectorAll('button[data-sort]')) {
+      b.onclick = () => {
+        S.matchSort = b.dataset.sort;
+        syncSortButtons();
+        applyFilters();
+      };
+    }
+  }
+
+  // Share link
+  const bsh = $('btnShare');
+  if (bsh) bsh.onclick = copyShareLink;
+
+  // Clear filter
+  const bcf = $('btnClearFilter');
+  if (bcf) bcf.onclick = clearFilters;
 
   // Wolves one-click shortcut
   const wb = $('wolvesBtn');
@@ -1712,7 +1917,6 @@ function bindUI() {
     };
   }
 
-  // Team search input
   const ts = $('teamSearch');
   if (ts) {
     ts.addEventListener('input', () => {
@@ -1724,7 +1928,6 @@ function bindUI() {
     });
   }
 
-  // POI select
   const ps = $('poiSelect');
   if (ps) {
     ps.addEventListener('change', () => {
@@ -1736,13 +1939,9 @@ function bindUI() {
     });
   }
 
-  // Play / Pause
   const bp = $('btnPlay');
-  if (bp) {
-    bp.onclick = togglePlay;
-  }
+  if (bp) bp.onclick = togglePlay;
 
-  // Speed selector
   const ss = $('speedSeg');
   if (ss) {
     for (const b of ss.querySelectorAll('button')) {
@@ -1753,7 +1952,6 @@ function bindUI() {
     }
   }
 
-  // Seek bar
   const sb = $('seekBar');
   if (sb) {
     sb.addEventListener('input', () => {
@@ -1762,16 +1960,33 @@ function bindUI() {
       S.t = (Number(sb.value) / 1000) * S.dur;
       syncTimelineUI();
       S.standingsTick = -1;
+      renderFocusCard();
       renderStandings();
+      if (S.autoZone) frameActiveZone(true);
       if (S.layers.ml) refreshMlOverlay();
     });
   }
 
-  // Fit button
-  const bf = $('btnFit');
-  if (bf) bf.onclick = fitView;
+  // Zone Auto-Frame toggle
+  const bzr = $('btnZoomRing');
+  if (bzr) {
+    bzr.onclick = () => {
+      S.autoZone = !S.autoZone;
+      syncZoomRingBtn();
+      if (S.autoZone) frameActiveZone(true);
+      else fitView();
+    };
+  }
 
-  // Layer toggles
+  const bf = $('btnFit');
+  if (bf) {
+    bf.onclick = () => {
+      S.autoZone = false;
+      syncZoomRingBtn();
+      fitView();
+    };
+  }
+
   const tgMap = [
     ['tgPoi', 'poi'],
     ['tgPoly', 'poly'],
@@ -1792,7 +2007,6 @@ function bindUI() {
     };
   }
 
-  // Trail length segmented control
   const trSeg = $('trailSeg');
   if (trSeg) {
     for (const b of trSeg.querySelectorAll('button')) {
@@ -1803,11 +2017,11 @@ function bindUI() {
     }
   }
 
-  // Canvas pan / zoom / click-to-focus
   const cv = $('cv');
   if (cv) {
     cv.addEventListener('wheel', e => {
       e.preventDefault();
+      if (S.autoZone) { S.autoZone = false; syncZoomRingBtn(); }
       const r = cv.getBoundingClientRect();
       const mx = e.clientX - r.left, my = e.clientY - r.top;
       const before = toWorld(mx, my);
@@ -1834,7 +2048,10 @@ function bindUI() {
       if (S.drag && S.drag.id === e.pointerId) {
         const dx = e.clientX - S.drag.sx;
         const dy = e.clientY - S.drag.sy;
-        if (Math.hypot(dx, dy) > 4) S.drag.moved = true;
+        if (Math.hypot(dx, dy) > 4) {
+          S.drag.moved = true;
+          if (S.autoZone) { S.autoZone = false; syncZoomRingBtn(); }
+        }
         S.view.ox = S.drag.ox + dx;
         S.view.oy = S.drag.oy + dy;
         S.hoverTeam = null;
@@ -1859,10 +2076,13 @@ function bindUI() {
     });
 
     cv.addEventListener('pointerleave', () => { S.hoverTeam = null; });
-    cv.addEventListener('dblclick', fitView);
+    cv.addEventListener('dblclick', () => {
+      S.autoZone = false;
+      syncZoomRingBtn();
+      fitView();
+    });
   }
 
-  // Keyboard shortcuts
   window.addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
@@ -1876,14 +2096,23 @@ function bindUI() {
       e.preventDefault();
       stepTime(-15);
     } else if (e.key === 'f' || e.key === 'F') {
+      S.autoZone = false;
+      syncZoomRingBtn();
       fitView();
+    } else if (e.key === 'z' || e.key === 'Z') {
+      S.autoZone = !S.autoZone;
+      syncZoomRingBtn();
+      if (S.autoZone) frameActiveZone(true);
+      else fitView();
     } else if (e.key >= '1' && e.key <= '6' && S.replay) {
       const r = S.replay.rings.find(x => x.l === Number(e.key));
       if (r) {
         S.t = clamp((r.ts || 0) - 10, 0, S.dur);
         syncTimelineUI();
         S.standingsTick = -1;
+        renderFocusCard();
         renderStandings();
+        if (S.autoZone) frameActiveZone(true);
         if (S.layers.ml) refreshMlOverlay();
       }
     }
@@ -1892,7 +2121,7 @@ function bindUI() {
 
 function togglePlay() {
   if (!S.replay) return;
-  if (S.t >= S.dur - 0.5) S.t = 20;
+  if (S.t >= S.dur - 0.5) S.t = 35;
   S.playing = !S.playing;
   S.lastTs = performance.now();
   updatePlayButton();
@@ -1903,7 +2132,9 @@ function stepTime(deltaSec) {
   S.t = clamp(S.t + deltaSec, 0, S.dur);
   syncTimelineUI();
   S.standingsTick = -1;
+  renderFocusCard();
   renderStandings();
+  if (S.autoZone) frameActiveZone(true);
   if (S.layers.ml) refreshMlOverlay();
 }
 

@@ -33,9 +33,15 @@
     <canvas id="cv"></canvas>
 
     <div id="mapHud">
-      <div id="matchTitle" data-i18n="rp.empty"></div>
+      <div class="mh-top">
+        <div id="matchTitle" data-i18n="rp.empty"></div>
+      </div>
       <div id="matchMeta"></div>
-      <div id="aliveBadge"></div>
+      <div class="mh-sub">
+        <span id="aliveBadge"></span>
+        <span id="phaseBadge"></span>
+        <span id="heroBadge"></span>
+      </div>
     </div>
 
     <div id="legend"></div>
@@ -61,60 +67,88 @@
         <button data-jump="5" data-i18n="rp.jump.r5">R5</button>
         <button data-jump="6" data-i18n="rp.jump.r6">R6</button>
       </div>
-      <button id="btnFit" class="rb-p ghost" data-i18n="rp.fit">复位</button>
+      <div class="pb-cam">
+        <button id="btnZoomRing" class="rb-p ghost" data-i18n="rp.zoomRing">追圈</button>
+        <button id="btnFit" class="rb-p ghost" data-i18n="rp.fit">复位</button>
+      </div>
     </div>
   </div>
 
   <aside id="panel">
-    <div class="ph">
-      <h1 data-i18n="rp.h1"></h1>
-      <p id="srcLine" data-i18n="rp.loading"></p>
+    <div class="ph rp-ph">
+      <div class="rp-ph-l">
+        <h1 data-i18n="rp.h1"></h1>
+        <p id="srcLine" data-i18n="rp.loading"></p>
+      </div>
+      <button class="btn sm ghost" id="btnShare" type="button" data-i18n="rp.share"></button>
     </div>
-    <div class="pbody">
 
-      <div class="sec">
-        <h4><span data-i18n="rp.sec.spec"></span><span class="v" id="specNote"></span></h4>
-        <div class="chips" id="mapChips"></div>
-        <div class="row" style="margin-top:6px">
-          <button class="btn sm" id="wolvesBtn" data-i18n="rp.wolves"></button>
+    <div class="rp-top">
+      <div class="chips sm" id="mapChips"></div>
+      <div class="seg rp-tabs" id="panelTabs">
+        <button data-ptab="browse" class="on" data-i18n="rp.tab.browse"></button>
+        <button data-ptab="lobby"><span data-i18n="rp.tab.lobby"></span> <span class="tab-n" id="standNote"></span></button>
+      </div>
+    </div>
+
+    <div class="pbody rp-body">
+      <div id="tabBrowse" class="rp-pane">
+        <div class="sec">
+          <h4>
+            <span data-i18n="rp.sec.spec"></span>
+            <button class="btn xs ghost" id="wolvesBtn" type="button" data-i18n="rp.wolves"></button>
+          </h4>
+          <div id="specList"></div>
         </div>
-        <div id="specList"></div>
-      </div>
 
-      <div class="sec">
-        <h4><span data-i18n="rp.sec.filter"></span></h4>
-        <input id="teamSearch" type="text" list="teamDatalist" autocomplete="off" data-i18n-placeholder="rp.team.ph">
-        <datalist id="teamDatalist"></datalist>
-        <select id="poiSelect"></select>
-        <div class="chips sm" id="stageChips"></div>
-      </div>
-
-      <div class="sec">
-        <h4><span data-i18n="rp.sec.matches"></span><span class="v" id="matchNote">0</span></h4>
-        <div class="mlist" id="matchList"></div>
-      </div>
-
-      <div class="sec">
-        <h4><span data-i18n="rp.sec.stand"></span><span class="v" id="standNote">0</span></h4>
-        <div id="standList"></div>
-      </div>
-
-      <div class="sec">
-        <h4><span data-i18n="rp.sec.layers"></span></h4>
-        <div class="tgs">
-          <button class="tg on" id="tgPoi" data-i18n="rp.layer.poi"></button>
-          <button class="tg on" id="tgPoly" data-i18n="rp.layer.poly"></button>
-          <button class="tg" id="tgAllNames" data-i18n="rp.layer.allNames"></button>
-          <button class="tg on" id="tgFinal" data-i18n="rp.layer.final"></button>
-          <button class="tg" id="tgMl" data-i18n="rp.layer.ml"></button>
+        <div class="sec">
+          <h4>
+            <span data-i18n="rp.sec.filter"></span>
+            <button class="btn xs ghost" id="btnClearFilter" type="button" data-i18n="rp.clearFilter"></button>
+          </h4>
+          <div class="rp-frow">
+            <input id="teamSearch" type="text" list="teamDatalist" autocomplete="off" data-i18n-placeholder="rp.team.ph">
+            <datalist id="teamDatalist"></datalist>
+            <select id="poiSelect"></select>
+          </div>
+          <div class="chips sm" id="stageChips"></div>
         </div>
-        <div class="seg" id="trailSeg" style="margin-top:6px">
-          <button data-trail="90" class="on" data-i18n="rp.trail.90"></button>
-          <button data-trail="all" data-i18n="rp.trail.all"></button>
-          <button data-trail="0" data-i18n="rp.trail.off"></button>
+
+        <div class="sec rp-msec">
+          <h4>
+            <span><span data-i18n="rp.sec.matches"></span> <span class="v" id="matchNote">0</span></span>
+            <span class="mini-seg" id="sortSeg">
+              <button data-sort="best" class="on" type="button" data-i18n="rp.sort.best"></button>
+              <button data-sort="latest" type="button" data-i18n="rp.sort.latest"></button>
+            </span>
+          </h4>
+          <div class="mlist" id="matchList"></div>
         </div>
       </div>
 
+      <div id="tabLobby" class="rp-pane" hidden>
+        <div class="sec" id="focusSec">
+          <div id="focusCard"></div>
+        </div>
+        <div class="sec rp-ssec">
+          <div id="standList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rp-dock" id="layerDock">
+      <div class="tgs rp-tgs">
+        <button class="tg on" id="tgPoi" data-i18n="rp.layer.poi"></button>
+        <button class="tg on" id="tgPoly" data-i18n="rp.layer.poly"></button>
+        <button class="tg" id="tgAllNames" data-i18n="rp.layer.allNames"></button>
+        <button class="tg on" id="tgFinal" data-i18n="rp.layer.final"></button>
+        <button class="tg" id="tgMl" data-i18n="rp.layer.ml"></button>
+      </div>
+      <div class="seg rp-trail" id="trailSeg">
+        <button data-trail="90" class="on" data-i18n="rp.trail.90"></button>
+        <button data-trail="all" data-i18n="rp.trail.all"></button>
+        <button data-trail="0" data-i18n="rp.trail.off"></button>
+      </div>
     </div>
   </aside>
 </main>
@@ -126,11 +160,6 @@
 <script src="ml_browser.js"></script>
 <script src="ml.js"></script>
 <script>
-/* Page-scoped label override for the transport button.
-   replay.js reuses the shared replay.play / replay.again keys, but those read
-   "播放缩圈 / Play shrink" for the 6-ring shrink animation on the other pages.
-   This page plays 60 player trajectories, so the shared wording would be
-   wrong here. Only these two keys are remapped, and only on this page. */
 (function () {
   if (!window.I18N || typeof I18N.t !== 'function') return;
   var raw = I18N.t, page = !I18N.isZh;

@@ -8,7 +8,7 @@
 /* ------------------------------------------------- layout --- */
 #app{
   display:grid;
-  grid-template-columns:1fr 360px;
+  grid-template-columns:1fr 372px;
   height:calc(100dvh - var(--shell-h));
   min-height:0;
 }
@@ -29,6 +29,8 @@
   cursor:grab;
 }
 #panel{
+  display:flex;
+  flex-direction:column;
   min-width:0;
   min-height:0;
   overflow:hidden;
@@ -39,8 +41,8 @@
   position:absolute;
   top:12px; left:12px;
   z-index:2;
-  max-width:calc(100% - 24px);
-  padding:8px 10px;
+  max-width:min(460px, calc(100% - 24px));
+  padding:8px 11px;
   background:var(--panel);
   border:1px solid var(--line);
   border-radius:10px;
@@ -64,14 +66,31 @@
   overflow:hidden;
   text-overflow:ellipsis;
 }
-#aliveBadge{
-  margin-top:3px;
+.mh-sub{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 8px;
+  margin-top:4px;
   font-size:var(--fs-xs);
+  line-height:1.3;
+}
+.mh-sub:empty{display:none}
+#aliveBadge{
   font-weight:650;
   color:var(--ok);
   font-variant-numeric:tabular-nums;
 }
-#aliveBadge:empty{display:none}
+#phaseBadge{
+  color:var(--accent2);
+  font-weight:600;
+}
+#heroBadge{
+  color:#b6bfd4;
+}
+#aliveBadge:empty,
+#phaseBadge:empty,
+#heroBadge:empty{display:none}
 
 /* -------------------------------------------------- legend --- */
 #legend{
@@ -153,15 +172,27 @@
 
 #btnPlay{
   flex:0 0 auto;
-  min-width:66px;
+  min-width:64px;
   font-size:var(--fs-xs);
   padding:6px 12px;
 }
+.pb-cam{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+#btnZoomRing,
 #btnFit{
   flex:0 0 auto;
-  min-width:52px;
   font-size:var(--fs-xs);
-  padding:6px 10px;
+  padding:6px 9px;
+}
+#btnZoomRing.on{
+  background:var(--accent2);
+  border-color:var(--accent2);
+  color:#04101c;
+  font-weight:650;
 }
 
 #timeRead{
@@ -173,12 +204,9 @@
   letter-spacing:.01em;
 }
 
-/* ID specificity on purpose: app.css's `input[type=range]` rule (0,1,1)
-   outranks the shared `.rb-seek` class (0,1,0), so the seek track has to
-   be restated here to keep the accent fill driven by --p. */
 #seekBar{
   flex:1 1 auto;
-  min-width:60px;
+  min-width:56px;
   margin:0;
   height:4px;
   -webkit-appearance:none;
@@ -206,7 +234,6 @@
   cursor:grab;
 }
 
-/* speed: 8px outer radius - 3px padding = 5px inner */
 #speedSeg{
   flex:0 0 auto;
   display:flex;
@@ -232,7 +259,6 @@
 #speedSeg button:hover{color:var(--txt)}
 #speedSeg button.on{background:var(--accent); color:#150700; font-weight:650}
 
-/* ring jump shortcuts — natural width, only shrinks when the bar is tight */
 #ringJumps{
   flex:0 0 auto;
   min-width:0;
@@ -247,7 +273,7 @@
   flex:0 0 auto;
   font:inherit;
   font-size:var(--fs-xs);
-  padding:4px 8px;
+  padding:4px 7px;
   border-radius:6px;
   background:var(--panel2);
   border:1px solid var(--line);
@@ -264,16 +290,103 @@
   font-weight:650;
 }
 
-/* replay.js never writes specNote — keep its accent slot out of the way
-   instead of leaving a bare orange dash in the section header. */
-#specNote:empty{display:none}
+/* ------------------------------------------- sidebar chrome --- */
+.rp-ph{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 14px;
+  flex:0 0 auto;
+}
+.rp-ph-l{min-width:0}
+.rp-ph h1{margin:0; font-size:var(--fs-md)}
+.rp-ph p{margin:2px 0 0; font-size:var(--fs-xs); color:var(--dim)}
+#btnShare{flex:0 0 auto}
+#btnShare.ok{border-color:var(--ok); color:var(--ok)}
+
+.rp-top{
+  flex:0 0 auto;
+  padding:8px 14px 10px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.rp-tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+}
+.rp-tabs .tab-n{
+  font-variant-numeric:tabular-nums;
+  opacity:.85;
+}
+
+.rp-body{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  padding:0;
+}
+.rp-pane[hidden]{display:none}
+.rp-pane .sec{
+  padding:10px 14px;
+  border-bottom:1px solid var(--line2);
+}
+.rp-pane .sec:last-child{border-bottom:0}
+.rp-pane .sec h4{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:0 0 8px;
+}
+
+.btn.xs{
+  flex:0 0 auto;
+  width:auto;
+  font-size:var(--fs-xs);
+  padding:3px 9px;
+  border-radius:5px;
+  line-height:1.25;
+}
+#wolvesBtn.on{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#150700;
+  font-weight:650;
+}
+
+.mini-seg{
+  display:inline-flex;
+  gap:2px;
+  background:var(--panel3);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:2px;
+}
+.mini-seg button{
+  font:inherit;
+  font-size:var(--fs-xs);
+  line-height:1.2;
+  padding:2px 7px;
+  border:0;
+  border-radius:4px;
+  background:transparent;
+  color:var(--dim);
+  cursor:pointer;
+}
+.mini-seg button:hover{color:var(--txt)}
+.mini-seg button.on{background:var(--panel2); color:var(--txt); font-weight:600}
 
 /* -------------------------------------- specialist textbook --- */
 #specList{
   display:flex;
   flex-direction:column;
-  gap:6px;
-  margin-top:8px;
+  gap:5px;
+  max-height:208px;
+  overflow-y:auto;
+  padding-right:2px;
 }
 #specList:empty{display:none}
 .spec-card{
@@ -282,14 +395,15 @@
   text-align:left;
   background:var(--panel2);
   border:1px solid var(--line);
-  border-radius:10px;
-  padding:8px 10px;
+  border-radius:8px;
+  padding:7px 9px;
   cursor:pointer;
   font-family:inherit;
   color:var(--txt);
+  flex:0 0 auto;
 }
 .spec-card:hover{border-color:#3b4359; background:#1c212e}
-.spec-card.on{border-color:var(--accent)}
+.spec-card.on{border-color:var(--accent); background:#1f1610}
 .spec-card .spec-top{
   display:flex;
   align-items:center;
@@ -343,20 +457,25 @@
 }
 
 /* -------------------------------------------------- filters --- */
+.rp-frow{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  margin-bottom:6px;
+}
 #teamSearch,
 #poiSelect{
   width:100%;
+  min-width:0;
   background:var(--panel2);
   border:1px solid var(--line);
   color:var(--txt);
   border-radius:6px;
-  font-size:var(--fs-sm);
-  padding:7px 9px;
+  font-size:var(--fs-xs);
+  padding:6px 8px;
   font-family:inherit;
   line-height:1.35;
 }
-#teamSearch{display:block; margin-bottom:6px}
-#poiSelect{display:block; margin-bottom:6px}
 #teamSearch::placeholder{color:var(--dim)}
 #teamSearch:focus,
 #poiSelect:focus{outline:none; border-color:#3b4359}
@@ -364,31 +483,40 @@
   appearance:none;
   -webkit-appearance:none;
   -moz-appearance:none;
-  padding-right:24px;
+  padding-right:22px;
   cursor:pointer;
   background-image:
     linear-gradient(45deg, transparent 50%, #8f98ad 50%),
     linear-gradient(135deg, #8f98ad 50%, transparent 50%);
   background-position:
-    calc(100% - 13px) calc(50% - 1px),
-    calc(100% - 9px) calc(50% - 1px);
+    calc(100% - 12px) calc(50% - 1px),
+    calc(100% - 8px) calc(50% - 1px);
   background-size:4px 4px, 4px 4px;
   background-repeat:no-repeat;
 }
 #poiSelect option{background:var(--panel2); color:var(--txt)}
 
 /* --------------------------------------------------- matches --- */
+#matchList{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  max-height:280px;
+  overflow-y:auto;
+  padding-right:2px;
+}
 #matchList .mitem{
   display:block;
   width:100%;
   text-align:left;
   font-family:inherit;
   color:var(--txt);
-  padding:8px 10px;
+  padding:7px 9px;
   background:var(--panel2);
   border:1px solid transparent;
   border-radius:6px;
   cursor:pointer;
+  flex:0 0 auto;
 }
 #matchList .mitem:hover{border-color:#3b4359; background:#1c212e}
 #matchList .mitem.on{border-color:var(--accent); background:#1f1610}
@@ -415,6 +543,7 @@
 }
 .mitem .mi-sub{
   display:flex;
+  justify-content:space-between;
   gap:8px;
   margin-top:2px;
   font-size:var(--fs-xs);
@@ -428,7 +557,6 @@
   white-space:nowrap;
 }
 
-/* placement badge — micro tag */
 .mitem .mpl,
 .mpl{
   flex:0 0 auto;
@@ -454,11 +582,68 @@
   line-height:1.6;
 }
 
+/* ------------------------------------------- focus hero card --- */
+#focusCard{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+}
+#focusCard:empty{display:none}
+.fc-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.fc-name{
+  font-size:var(--fs-sm);
+  font-weight:650;
+  color:var(--accent);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.fc-poi{
+  font-size:var(--fs-xs);
+  color:var(--dim);
+  white-space:nowrap;
+}
+.fc-roster{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:5px;
+  margin-top:7px;
+}
+.fc-pl{
+  background:var(--panel3);
+  border:1px solid var(--line);
+  border-radius:5px;
+  padding:4px 6px;
+  min-width:0;
+}
+.fc-pl.dead{opacity:.42}
+.fc-hero{
+  font-size:var(--fs-xs);
+  font-weight:650;
+  color:var(--txt);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.fc-id{
+  font-size:var(--fs-xs);
+  color:var(--dim);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
 /* --------------------------------------------- live standings --- */
 #standList{
   display:flex;
   flex-direction:column;
-  gap:5px;
+  gap:4px;
 }
 #standList:empty{display:none}
 .st-row{
@@ -466,7 +651,7 @@
   grid-template-columns:auto auto 1fr auto auto;
   gap:7px;
   align-items:center;
-  padding:6px 9px;
+  padding:6px 8px;
   background:var(--panel2);
   border:1px solid transparent;
   border-radius:6px;
@@ -550,6 +735,20 @@
   font-weight:650;
 }
 
+/* ------------------------------------------- sticky layer dock --- */
+.rp-dock{
+  flex:0 0 auto;
+  padding:8px 14px 10px;
+  background:var(--panel);
+  border-top:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.rp-tgs{gap:5px}
+.rp-tgs .tg{padding:4px 8px; font-size:var(--fs-xs)}
+.rp-trail{margin:0}
+
 /* ----------------------------------------------- narrow view --- */
 @media (max-width:1180px){
   #playerBar{gap:6px; padding:7px 8px}
@@ -571,63 +770,61 @@
   }
   #stage{
     width:100%;
-    height:52dvh;
-    min-height:280px;
+    height:54dvh;
+    min-height:300px;
   }
   #panel{
     border-left:none;
     border-top:1px solid var(--line);
+    overflow:visible;
   }
-  .pbody{overflow:visible; max-height:none}
+  .rp-body{overflow:visible; max-height:none}
+  #specList{max-height:220px}
+  #matchList{max-height:260px}
 
-  /* status strip shrinks, never wider than the stage */
   #mapHud{
     top:8px; left:8px;
     max-width:calc(100% - 16px);
     padding:6px 8px;
   }
-  #matchTitle{font-size:var(--fs-xs)}
+  #matchTitle,
   #matchMeta{font-size:var(--fs-xs)}
+  #heroBadge{display:none}
 
   #mlHud{
     top:8px; right:8px;
     max-width:calc(60% - 16px);
   }
 
-  /* legend sits in the band the map fit already reserves */
   #legend{
     left:8px;
-    bottom:90px;
+    bottom:92px;
     max-width:calc(100% - 16px);
     padding:4px 7px;
     gap:3px 8px;
   }
   #legend .lg-it i{flex:0 0 10px; width:10px}
 
-  /* two deterministic rows, no horizontal overflow */
   #playerBar{
     left:50%;
     bottom:8px;
     width:calc(100% - 16px);
     transform:translateX(-50%);
     display:grid;
-    /* row 1: play | time | seek (spans 2) ; row 2: speed | jumps (spans 2) | fit */
     grid-template-columns:auto auto minmax(0,1fr) auto;
     grid-template-areas:
       "play time seek seek"
-      "speed jumps jumps fit";
+      "speed jumps jumps cam";
     gap:5px;
     padding:6px 8px;
   }
   #btnPlay{grid-area:play; min-width:0; padding:4px 8px}
   #timeRead{grid-area:time; font-size:var(--fs-xs)}
   #seekBar{grid-area:seek; min-width:0; margin:0}
-  #btnFit{grid-area:fit; min-width:0; padding:4px 7px}
+  .pb-cam{grid-area:cam; gap:3px}
+  #btnZoomRing,
+  #btnFit{min-width:0; padding:4px 6px}
   #speedSeg{grid-area:speed; min-width:0}
-  /* jumps must yield space to the fit button: the strip scrolls inside its
-     own cell instead of pushing fit out of the viewport.  The base rule is
-     flex:0 0 auto, which in a grid cell means "grow to content width", so it
-     has to be reset to a shrinkable track here. */
   #ringJumps{
     grid-area:jumps; flex:1 1 auto; min-width:0;
     overflow-x:auto; scrollbar-width:none;
@@ -635,7 +832,6 @@
   }
   #ringJumps::-webkit-scrollbar{display:none}
 
-  /* standings: drop the landing column so the row fits a 360 px phone */
   .st-row{grid-template-columns:auto auto minmax(0,1fr) auto auto; gap:6px; padding:6px 8px}
   .st-row .st-pl{width:18px}
   .spec-card .spec-sub{flex-wrap:nowrap}
@@ -644,8 +840,7 @@
 @media (max-width:480px){
   .st-row .st-poi{display:none}
   #speedSeg button{padding:4px 5px}
-  /* 7 shortcuts + the speed control still have to clear a 390 px bar */
   #ringJumps{gap:3px}
-  #ringJumps .rj-btn{padding:4px 4px; font-size:var(--fs-xs)}
+  #ringJumps .rj-btn{padding:4px 5px; font-size:var(--fs-xs)}
   #timeRead{letter-spacing:0}
 }
