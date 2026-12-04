@@ -19,14 +19,22 @@ app/replays/m/<gid>.bin.gz
         {"id","map","dur","step","div",
          "rings":[{"l","x","y","r","x0","y0","r0","ts","te"}],
          "teams":[{"id","name","raw","grp","poi","poi_zh","pl","pp",
-                   "elimT","win","players":[{"name","char","dieT","nF"}]}]}
+                   "elimT","win","players":[{"name","char","dieT","nF"}]}],
+         "ev":[{"t","k","x","y","ch","lbl"}]}
 
     teams 按 pl 升序（1..20）；帧区按 teams 顺序 → players 顺序 → 该选手
     nF 帧顺序，每帧写 (dx, dy)：
-        t   = fi*3
+        t   = fi*1        （STEP=1，全场逐秒）
         qx  = clamp(round(grid_x/4), 0, 4096)
         dx  = qx - prev_qx（每人从 (0,0) 起一阶差分）
     解码即 cumsum。int16 足够：差分最大 4096，远小于 ±32767。
+
+    "ev" 是吃鸡队的关键战术事件，按 t 升序、单场最多 40 条：
+        k = "evac"  插撤离塔（use: Evac Tower）
+          | "perk"  控圈/侦查天赋（perk: ring console / survey beacon / ...）
+          | "scan"  侦查扫人技能（ability: Drone / Focus of Attention / ...）
+          | "rot"   大范围转移大招（ability: Skyward Dive / Void Nexus / ...）
+        x,y 为 0..16384 网格整数；ch 为选手英雄英文名；lbl 为事件原文标签。
 
 坐标
 ----
@@ -60,7 +68,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from map_alias import MAPNAME  # noqa: E402
 
-STEP = 3            # 采样步长（秒）
+STEP = 1            # 采样步长（秒）—— 1 秒 1 帧，全场逐秒回放
 DIV = 4             # 量化除数：1 格 = 4 世界单位
 GRID = 16384        # 网格边长
 MAXQ = GRID // DIV  # 4096
@@ -246,6 +254,130 @@ def _landing(frames_list, kx, bx, ky, by):
     return None, None
 
 
+# ================================================================ A5 关键事件
+# 吃鸡队的 use / perk / ability 日志 -> header 顶层 "ev"（四类战术事件）。
+# 前端 app/replay.js 按下列字段名读取，严禁改名。
+EV_MAX = 40                  # 单场最多保留条数，优先保 evac/perk/rot，余额给 scan
+SCAN_COOL_S = 25.0           # 同名选手同类 scan 去重窗口
+ROT_COOL_S = 20.0            # 同名选手同类 rot 去重窗口
+
+# evac：item 含此串
+EVAC_ITEM = "evac tower"
+
+# perk：name + desc 命中任一即算「控圈/侦查」天赋
+PERK_WORDS = ("ring console", "survey beacon", "next ring", "ringmaster",
+              "controller", "recon", "beacon", "scan")
+# 排除纯复活信标类 perk（与控圈/侦查无关）
+PERK_DENY = ("mobile respawn beacon", "respawn beacon", "revive")
+
+# scan：linked 命中任一即算侦查技能
+SCAN_WORDS = ("surveillance drone", "drone emp", "focus of attention", "exhibit",
+              "eye of the allfather", "beast of the hunt", "tracker dart",
+              "stinger bolt", "echo relocation", "sniper's mark", "scan",
+              "survey", "recon", "drone", "exhibit", "tracker")
+# rot：只保留大范围转移类（Mobile Shield / Gravity Lift 等不算）
+# 注：实测数据里没有 "Dimensional Rift" / "Jump Pad" / "Gravity Lift" 这几个字面量，
+#     Wraith 的传送大招在 ALGS 日志中记作 "Ultimate (Rift Portals)"（全库 1092 条），
+#     与规格里 "Dimensional Rift" 指向同一个大范围转点技能，故一并收入。
+ROT_WORDS = ("skyward dive", "dimensional rift", "rift portals", "void nexus",
+             "zipline gun", "phase breach", "jump pad")
+
+
+def _has(text, words):
+    return any(w in text for w in words)
+
+
+def _ev_pos(e, frames, kx, bx, ky, by, t):
+    """事件坐标 -> 0..16384 网格整数。自带 x/y 优先，否则按该选手 t 时刻插值。"""
+    if e.get("x") is not None and e.get("y") is not None:
+        gx = bx + kx * float(e["x"])
+        gy = by + ky * float(e["y"])
+        return int(round(gx)), int(round(gy))
+    if not frames:
+        return None
+    gx, gy = _interp(frames, np.array([t], dtype=np.float64), kx, bx, ky, by)
+    if gx is None:
+        return None
+    return int(round(float(gx[0]))), int(round(float(gy[0])))
+
+
+def extract_events(events, allp, pos, kx, bx, ky, by):
+    """抽 evac / perk / scan / rot 四类。只从原始 events 提取，不补造。
+
+    返回 (ev_list, stat)。ev_list 按 t 升序，最多 EV_MAX 条。
+    """
+    stat = {"evac": 0, "perk": 0, "scan": 0, "rot": 0}
+    cand = []                                            # (t, order, rec)
+    last = {"scan": {}, "rot": {}}                       # 冷却去重：hash -> t
+
+    for e in events:
+        if not isinstance(e, dict):
+            continue
+        typ = e.get("type")
+        t = e.get("t")
+        if t is None:
+            continue
+        t = float(t)
+        h = e.get("hash") or e.get("attHash") or e.get("vicHash")
+        if not h or h not in allp:
+            continue
+        pl = allp[h]
+        ch = pl.get("character")
+        frames = pos.get(h) or []
+        kind = lbl = None
+
+        if typ == "use":
+            item = str(e.get("item") or "")
+            if EVAC_ITEM in item.casefold():
+                kind, lbl = "evac", item.split("(")[0].strip() or item
+        elif typ == "perk":
+            blob = f"{e.get('name') or ''} {e.get('desc') or ''}".casefold()
+            if _has(blob, PERK_DENY):
+                continue
+            if _has(blob, PERK_WORDS):
+                kind, lbl = "perk", (e.get("name") or "").strip()
+        elif typ == "ability":
+            linked = str(e.get("linked") or "").casefold()
+            char = str(ch or "").casefold()
+            if _has(linked, ROT_WORDS):
+                kind, lbl = "rot", str(e.get("linked") or "")
+            elif _has(linked, SCAN_WORDS) or (
+                    char == "crypto" and "drone" in linked) or (
+                    char == "vantage" and "echo" in linked):
+                kind, lbl = "scan", str(e.get("linked") or "")
+
+        if kind is None:
+            continue
+        # 冷却去重：同名选手同类事件在窗口内只留第一条
+        cool = SCAN_COOL_S if kind == "scan" else (ROT_COOL_S if kind == "rot" else 0.0)
+        if cool:
+            prev = last[kind].get(h)
+            if prev is not None and t - prev < cool:
+                continue
+            last[kind][h] = t
+
+        xy = _ev_pos(e, frames, kx, bx, ky, by, t)
+        if xy is None:                                   # 无坐标：跳过，不编造
+            continue
+        stat[kind] += 1
+        lbl = lbl.replace("Tactical (", "").replace("Ultimate (", "").rstrip(")")
+        cand.append((t, len(cand), {"t": int(round(t)), "k": kind,
+                                    "x": xy[0], "y": xy[1],
+                                    "ch": ch, "lbl": lbl}))
+
+    cand.sort(key=lambda z: (z[0], z[1]))
+    kept = [c[2] for c in cand]
+    if len(kept) > EV_MAX:
+        # 优先保 evac / perk / rot，剩余配额给 scan
+        pri = [r for r in kept if r["k"] != "scan"]
+        scn = [r for r in kept if r["k"] == "scan"]
+        room = max(EV_MAX - len(pri), 0)
+        merged = sorted(pri + scn[:room], key=lambda r: (r["t"],))
+        kept = merged[:EV_MAX]
+    return kept, stat
+
+
+
 def work(task):
     """解析并编码一场。task = (gid, path, match_row)。"""
     gid, path, mrow = task
@@ -372,8 +504,11 @@ def work(task):
             pair[:, 1] = np.diff(qy, prepend=0)
             blocks.append(pair.tobytes())
 
+    # ---- 吃鸡队关键事件（evac / perk / scan / rot）
+    ev_list, ev_stat = extract_events(events, allp, pos, kx, bx, ky, by)
+
     header = {"id": gid, "map": mp, "dur": dur, "step": STEP, "div": DIV,
-              "rings": rings_out, "teams": hteams}
+              "rings": rings_out, "teams": hteams, "ev": ev_list}
     hb = json.dumps(header, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # mtime=0：gzip 头不留时间戳，否则重复运行字节不一致（幂等要求）
     blob = gzip.compress(struct.pack("<I", len(hb)) + hb + b"".join(blocks),
@@ -399,7 +534,7 @@ def work(task):
     spec = [(mp, mrow.get("date"), t["name"], t["poi"], t["poi_zh"], t["pp"], t["pl"])
             for t in hteams if t["grp"]]
     return {"id": gid, "ok": True, "blob": blob, "rec": rec, "spec": spec,
-            "forms": forms}
+            "forms": forms, "ev_stat": ev_stat, "ev_n": len(ev_list)}
 
 
 # ================================================================ 主流程
@@ -425,6 +560,9 @@ def load_inputs():
 def run_pool(tasks, cal, pois):
     jobs = min(os.cpu_count() or 4, 8)
     recs, specs, forms, skip = [], [], {}, {}
+    ev_tot = {"evac": 0, "perk": 0, "scan": 0, "rot": 0}
+    ev_matches = 0
+    ev_per = []
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=jobs, initializer=_init,
                              initargs=(cal, pois)) as ex:
@@ -446,10 +584,16 @@ def run_pool(tasks, cal, pois):
             for name, raw in r["forms"]:
                 forms.setdefault(name, {})
                 forms[name][raw] = forms[name].get(raw, 0) + 1
+            for k, v in (r.get("ev_stat") or {}).items():
+                ev_tot[k] += v
+            if r.get("ev_n"):
+                ev_matches += 1
+                ev_per.append(r["ev_n"])
             done += 1
             if done % 150 == 0:
                 print(f"      {done}/{len(tasks)}   {time.time() - t0:.0f}s", flush=True)
-    return recs, specs, forms, skip, time.time() - t0
+    return (recs, specs, forms, skip, time.time() - t0,
+            ev_tot, ev_matches, ev_per)
 
 
 def median_date(values):
@@ -596,6 +740,41 @@ def check_teams(forms):
     return missing
 
 
+def check_events(ev_tot, ev_matches, ev_per):
+    """ev 抽取自检：四类分布、抽样打印一场的完整列表并校验坐标在 0..16384。"""
+    total = sum(ev_tot.values())
+    print(f"      ev 四类分布：evac={ev_tot['evac']}  perk={ev_tot['perk']}  "
+          f"scan={ev_tot['scan']}  rot={ev_tot['rot']}   合计 {total} 条")
+    print(f"      有 ev 的对局 {ev_matches}/{len(list(OUT_M.glob('*.bin.gz')))} 场"
+          + (f"，单场均值 {total / ev_matches:.1f} 条，最多 {max(ev_per)} 条"
+             if ev_matches else ""))
+
+    # 抽样：优先挑 ev 条数接近均值的场次，打印完整列表
+    files = sorted(OUT_M.glob("*.bin.gz"))
+    pick, pick_n = None, None
+    target = (total / ev_matches) if ev_matches else 0
+    for f in files[::37]:
+        raw = gzip.decompress(f.read_bytes())
+        hl = struct.unpack("<I", raw[:4])[0]
+        hdr = json.loads(raw[4:4 + hl].decode("utf-8"))
+        ev = hdr.get("ev") or []
+        if ev and (pick is None or abs(len(ev) - target) < abs(pick_n - target)):
+            pick, pick_n = (hdr, ev), len(ev)
+    if pick:
+        hdr, ev = pick
+        print(f"      抽样 {hdr['id']}（{hdr['map']}，ev {len(ev)} 条）：")
+        for r in ev:
+            print(f"        t={r['t']:5d}  {r['k']:5s}  ({r['x']:5d},{r['y']:5d})  "
+                  f"{str(r['ch']):22s}  {r['lbl']}")
+        bad = [r for r in ev if not (0 <= r["x"] <= GRID and 0 <= r["y"] <= GRID)]
+        print(f"      坐标越界（应全在 0..{GRID}）：{len(bad)} 条"
+              + ("  ✓" if not bad else f"  ✗ {bad[:3]}"))
+        keys = {k for r in ev for k in r}
+        if keys != {"t", "k", "x", "y", "ch", "lbl"}:
+            print(f"      告警：字段集合异常 {sorted(keys)}")
+    return True
+
+
 def cleanup():
     for p in ROOT.glob("scripts/_tmp_proto.py"):
         try:
@@ -633,7 +812,8 @@ def main():
           f"排除未入库 {len(extra)} 个：{extra}"
           + (f"；无标定/POI 跳过 {unusable}" if unusable else ""), flush=True)
 
-    recs, specs, forms, skip, secs = run_pool(tasks, cal, pois)
+    recs, specs, forms, skip, secs, ev_tot, ev_matches, ev_per = \
+        run_pool(tasks, cal, pois)
     print(f"[2/6] 导出 {len(recs)} 场，跳过 {sum(skip.values())} 场"
           + (f"：{skip}" if skip else "（无跳过）") + f"   解析+编码用时 {secs:.1f}s")
 
@@ -682,6 +862,7 @@ def main():
     print("[6/6] 其它检查：")
     check_gitignore()
     missing = check_teams(forms)
+    check_events(ev_tot, ev_matches, ev_per)
     cleanup()
 
     print(f"\n==== 汇总 ====")
