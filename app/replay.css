@@ -174,6 +174,72 @@
 }
 #mlHud[hidden]{display:none}
 
+/* ------------------------------------------------- kill feed --- */
+#killFeed{
+  position:absolute;
+  top:12px; right:12px;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  align-items:flex-end;
+  /* never reach across into #mapHud (left:12 + up to ~311 wide + 12 gap) */
+  max-width:min(360px, max(180px, calc(100% - 340px)));
+  pointer-events:none;
+}
+#killFeed:empty{display:none}
+/* when the ML HUD is visible it sits in the same corner, so step down */
+#mlHud:not([hidden]) ~ #killFeed{ top:44px; }
+
+.kf-row{
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  max-width:100%;
+  padding:5px 8px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:3px solid var(--line);
+  border-radius:6px;
+  font-size:var(--fs-xs);
+  line-height:1.35;
+  color:var(--txt);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.kf-t{flex:0 0 auto; color:var(--dim)}
+.kf-x,
+.kf-y{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.kf-x{max-width:150px}
+.kf-y{max-width:130px}
+.kf-v{flex:0 0 auto; font-weight:600}
+
+/* semantic edge + verb colour */
+.kf-down{border-left-color:var(--ok)}
+.kf-down .kf-v{color:var(--ok)}
+.kf-dn-v{border-left-color:#e03a3e}
+.kf-dn-v .kf-v{color:#e03a3e}
+.kf-kill{border-left-color:var(--accent)}
+.kf-kill .kf-v{color:var(--accent)}
+.kf-kill-v{border-left-color:#e03a3e}
+.kf-kill-v .kf-v{color:#e03a3e}
+.kf-rev,
+.kf-revd{border-left-color:#4ea8ff}
+.kf-rev .kf-v,
+.kf-revd .kf-v{color:#4ea8ff}
+.kf-die{border-left-color:#e03a3e}
+.kf-die .kf-v{color:#e03a3e}
+.kf-resp{border-left-color:#47d7ac}
+.kf-resp .kf-v{color:#47d7ac}
+.kf-elim{border-left-color:#8c2b2e}
+.kf-elim .kf-v{color:#e03a3e}
+
 /* ------------------------------------------------ player bar --- */
 #playerBar{
   position:absolute;
@@ -827,6 +893,17 @@
     top:8px; right:8px;
     max-width:calc(60% - 16px);
   }
+
+  #killFeed{
+    /* the mobile map HUD spans the full stage width, so drop below it */
+    top:84px; right:8px;
+    max-width:calc(100% - 16px);
+    gap:3px;
+  }
+  #mlHud:not([hidden]) ~ #killFeed{top:112px}
+  .kf-row{padding:4px 7px; gap:5px}
+  .kf-x{max-width:110px}
+  .kf-y{max-width:96px}
 
   #legend{
     left:8px;

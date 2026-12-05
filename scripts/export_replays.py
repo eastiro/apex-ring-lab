@@ -409,6 +409,89 @@ def extract_tiers(events, team_hashes):
     return out
 
 
+# ================================================================ A5b 战斗播报
+# 精简 killfeed -> header["kf"]，按 t 升序。短 key 是为了省体积，不加任何多余字段：
+#     t  整数秒；k  事件类型；at/ap 攻击方 teamId / players 下标；vt/vp 受害方同构
+# 五类：
+#     down  吃鸡队参与的击倒        at/ap 可缺省（毒死/摔死无 attHash）
+#     kill  吃鸡队参与的击杀        at/ap 可缺省
+#     rev   吃鸡队内部拉人          byHash -> at/ap，revHash -> vt/vp
+#     die   非吃鸡队队员阵亡        gKill，只有 vt/vp
+#     resp  队员复活                gRespawn，只有 vt/vp
+# 去重约定：吃鸡队的阵亡/被拉只走 kill/revive（下面 gKill/gRevive 分支显式排除
+# win_tid），因此同队事件不会重复收一遍；另外再用 (t,k,at,ap,vt,vp) 元组兜底去重。
+KF_KINDS = ("down", "kill", "rev", "die", "resp")
+
+
+def extract_killfeed(events, pos_of, win_tid):
+    """从原始事件抽精简战斗播报。
+
+    pos_of: hash -> (teamId, players 下标)。teams[tid] 已按 (name, hash) 排好序，
+    下标与 header.teams[i].players[] 完全一致，无需按 order（吃鸡队第一）重排。
+    """
+    kf = []
+    seen = set()
+
+    def push(ti, kind, a, v):
+        # a / v 为 (teamId, idx) 或 None。受害者查不到就整条丢弃（没有受害者没意义）；
+        # 攻击者查不到（毒死/摔死）只省略 at/ap，事件照收。
+        if v is None:
+            return
+        key = (ti, kind, None if a is None else a[0], None if a is None else a[1], v[0], v[1])
+        if key in seen:
+            return
+        seen.add(key)
+        e = {"t": ti, "k": kind}
+        if a is not None:
+            e["at"], e["ap"] = a[0], a[1]
+        e["vt"], e["vp"] = v[0], v[1]
+        kf.append(e)
+
+    for e in events:
+        if not isinstance(e, dict):
+            continue
+        ty = e.get("type")
+        if ty not in ("down", "kill", "revive", "gKill", "gRevive", "gRespawn"):
+            continue
+        t = e.get("t")
+        if t is None:
+            continue
+        try:
+            ti = int(round(float(t)))
+        except (TypeError, ValueError):
+            continue
+
+        if ty in ("down", "kill"):
+            att, vic = e.get("attTeam"), e.get("vicTeam")
+            if att != win_tid and vic != win_tid:      # 只留吃鸡队参与的战斗
+                continue
+            push(ti, "down" if ty == "down" else "kill",
+                 pos_of.get(e.get("attHash")), pos_of.get(e.get("vicHash")))
+        elif ty == "revive":
+            a = pos_of.get(e.get("byHash"))
+            v = pos_of.get(e.get("revHash"))
+            if not ((a is not None and a[0] == win_tid)
+                    or (v is not None and v[0] == win_tid)):
+                continue
+            push(ti, "rev", a, v)
+        elif ty == "gKill":
+            v = pos_of.get(e.get("vicHash"))
+            if v is None or v[0] == win_tid:
+                continue                               # 吃鸡队阵亡已由 kill 收，不重复
+            push(ti, "die", None, v)
+        elif ty == "gRevive":
+            v = pos_of.get(e.get("hash"))
+            if v is None or v[0] == win_tid:
+                continue                               # 吃鸡队被拉已由 revive 收，不重复
+            push(ti, "rev", None, v)
+        else:                                          # gRespawn：不按队伍过滤
+            push(ti, "resp", None, pos_of.get(e.get("hash")))
+
+    kf.sort(key=lambda x: (x["t"], x["k"], x.get("at", -1), x.get("ap", -1),
+                           x["vt"], x["vp"]))
+    return kf
+
+
 def work(task):
     """解析并编码一场。task = (gid, path, match_row)。"""
     gid, path, mrow = task
@@ -441,6 +524,12 @@ def work(task):
         return {"id": gid, "ok": False, "reason": f"{len(teams)} teams (bad)"}
     for v in teams.values():
         v.sort(key=lambda hp: (hp[1]["name"], hp[0]))
+    # hash -> (teamId, players 下标)。teams[tid] 已排序，下标即 players[] 下标，
+    # 与 header.teams[i].players[] 天然对齐（不需要按 order 重排）。
+    pos_of = {}
+    for tid_, members in teams.items():
+        for i, (h, _p) in enumerate(members):
+            pos_of[h] = (tid_, i)
 
     # ---- 事件：队伍淘汰时间 / 选手最后一次死亡
     elim = {}
@@ -500,6 +589,7 @@ def work(task):
     # 护甲进化：只有吃鸡队有完整 tier 日志，非吃鸡队不写该字段
     win_hashes = {h for h, _ in teams.get(win_tid, [])}
     tiers_map = extract_tiers(events, win_hashes) if win_tid in teams else {}
+    kf = extract_killfeed(events, pos_of, win_tid)
     for tid in order:
         pl = placement[tid]
         ti = info[tid]
@@ -543,7 +633,7 @@ def work(task):
             blocks.append(pair.tobytes())
 
     header = {"id": gid, "map": mp, "dur": dur, "step": STEP, "div": DIV,
-              "rings": rings_out, "teams": hteams}
+              "rings": rings_out, "teams": hteams, "kf": kf}
     hb = json.dumps(header, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # mtime=0：gzip 头不留时间戳，否则重复运行字节不一致（幂等要求）
     blob = gzip.compress(struct.pack("<I", len(hb)) + hb + b"".join(blocks),
@@ -574,10 +664,14 @@ def work(task):
                       for pl2 in t["players"] if pl2.get("tiers"))
     n_tier_ev = sum(len(pl2.get("tiers") or [])
                     for t in hteams if t["win"] for pl2 in t["players"])
+    kf_cnt = {k: 0 for k in KF_KINDS}
+    for e in kf:
+        kf_cnt[e["k"]] = kf_cnt.get(e["k"], 0) + 1
     return {"id": gid, "ok": True, "blob": blob, "rec": rec, "spec": spec,
             "forms": forms,
             "tier_stat": {"players": n_tier_players, "with": n_tier_with,
-                          "ev": n_tier_ev}}
+                          "ev": n_tier_ev},
+            "kf_stat": {"n": len(kf), "max": len(kf), "cnt": kf_cnt}}
 
 
 # ================================================================ 主流程
@@ -604,6 +698,7 @@ def run_pool(tasks, cal, pois, tags):
     jobs = min(os.cpu_count() or 4, 8)
     recs, specs, forms, skip = [], [], {}, {}
     tier_stat = {"players": 0, "with": 0, "ev": 0}
+    kf_stat = {"n": 0, "max": 0, "matches": 0, "cnt": {k: 0 for k in KF_KINDS}}
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=jobs, initializer=_init,
                              initargs=(cal, pois, tags)) as ex:
@@ -629,11 +724,17 @@ def run_pool(tasks, cal, pois, tags):
             tier_stat["players"] += ts.get("players", 0)
             tier_stat["with"] += ts.get("with", 0)
             tier_stat["ev"] += ts.get("ev", 0)
+            ks = r.get("kf_stat") or {}
+            kf_stat["n"] += ks.get("n", 0)
+            kf_stat["max"] = max(kf_stat["max"], ks.get("max", 0))
+            kf_stat["matches"] += 1
+            for kk, vv in (ks.get("cnt") or {}).items():
+                kf_stat["cnt"][kk] = kf_stat["cnt"].get(kk, 0) + vv
             done += 1
             if done % 150 == 0:
                 print(f"      {done}/{len(tasks)}   {time.time() - t0:.0f}s", flush=True)
     return (recs, specs, forms, skip, time.time() - t0,
-            tier_stat)
+            tier_stat, kf_stat)
 
 
 def median_date(values):
@@ -819,6 +920,118 @@ def check_tiers(st):
     return not (bad_field or bad_nonwin or bad_order)
 
 
+def check_killfeed(st):
+    """战斗播报自检：形状 + 升序 + 下标越界 + 抽 3 场读 raw 做真值反查。"""
+    kinds = set(KF_KINDS)
+    files = sorted(OUT_M.glob("*.bin.gz"))
+    bad_field = bad_order = bad_kind = bad_team = bad_idx = 0
+    n_match = n_ev = 0
+    per, gids = [], []
+
+    for f in files:
+        raw = gzip.decompress(f.read_bytes())
+        hl = struct.unpack("<I", raw[:4])[0]
+        hdr = json.loads(raw[4:4 + hl].decode("utf-8"))
+        kf = hdr.get("kf")
+        n_match += 1
+        if not isinstance(kf, list):
+            bad_field += 1
+            continue
+        gids.append(hdr["id"])
+        n_ev += len(kf)
+        per.append(len(kf))
+        team_by_id = {t["id"]: t for t in hdr["teams"]}
+        prev = None
+        for e in kf:
+            t = e.get("t")
+            if prev is not None and t < prev:
+                bad_order += 1
+            prev = t
+            if e.get("k") not in kinds:
+                bad_kind += 1
+            for tk, pk in (("at", "ap"), ("vt", "vp")):
+                if tk not in e:
+                    continue
+                tm = team_by_id.get(e[tk])
+                if tm is None:
+                    bad_team += 1
+                elif not 0 <= e.get(pk, -1) < len(tm["players"]):
+                    bad_idx += 1
+
+    avg = n_ev / n_match if n_match else 0.0
+    print(f"      kf 覆盖 {n_match} 场；事件 {n_ev} 条"
+          f"（{n_ev} / {n_match} = 单场平均 {avg:.1f} 条，单场最多 {max(per) if per else 0} 条）")
+    print("      分类：" + "  ".join(f"{k}={st['cnt'].get(k, 0)}" for k in KF_KINDS))
+    print(f"      缺 kf/非 list {bad_field} 场；t 逆序 {bad_order} 处；未知 k {bad_kind} 处；"
+          f"teamId 查不到 {bad_team} 处；下标越界 {bad_idx} 处")
+
+    # ---- 抽检 3 场：读 raw json 真值，用下标反查还原选手名比对
+    random.seed(20261205)
+    pick = random.sample(gids, min(3, len(gids))) if gids else []
+    bad_truth = checked = 0
+    for gid in pick:
+        raw = gzip.decompress((OUT_M / f"{gid}.bin.gz").read_bytes())
+        hl = struct.unpack("<I", raw[:4])[0]
+        hdr = json.loads(raw[4:4 + hl].decode("utf-8"))
+        src = json.loads((ROOT / "raw" / "replay" /
+                          f"{gid}__winnerjourney.json").read_text(encoding="utf-8"))
+        nm = {h: (p.get("name") or "") for h, p in (src.get("allPlayers") or {}).items()}
+        evs = []
+        for e in src.get("events") or []:
+            if not isinstance(e, dict) or e.get("t") is None:
+                continue
+            evs.append((int(round(float(e["t"]))), e))
+        team_by_id = {t["id"]: t for t in hdr["teams"]}
+        kf = hdr.get("kf") or []
+
+        def name_of(tk, pk):
+            return team_by_id[tk]["players"][pk]["name"]
+
+        for e in kf:
+            cand = [x for (tt, x) in evs if tt == e["t"]]
+            vname = name_of(e["vt"], e["vp"])
+            aname = name_of(e["at"], e["ap"]) if "at" in e else None
+            k, ok = e["k"], False
+            for x in cand:
+                ty = x.get("type")
+                if k in ("down", "kill"):
+                    if ty != k or nm.get(x.get("vicHash")) != vname:
+                        continue
+                    if aname is None or nm.get(x.get("attHash")) == aname:
+                        ok = True
+                        break
+                elif k == "rev" and aname is not None:
+                    if ty == "revive" and nm.get(x.get("byHash")) == aname \
+                            and nm.get(x.get("revHash")) == vname:
+                        ok = True
+                        break
+                elif k == "rev":
+                    if ty in ("gRevive", "revive") and \
+                            nm.get(x.get("hash") if ty == "gRevive" else x.get("revHash")) == vname:
+                        ok = True
+                        break
+                elif k == "die":
+                    if ty == "gKill" and nm.get(x.get("vicHash")) == vname:
+                        ok = True
+                        break
+                elif k == "resp":
+                    if ty == "gRespawn" and nm.get(x.get("hash")) == vname:
+                        ok = True
+                        break
+            checked += 1
+            if not ok:
+                bad_truth += 1
+        print(f"      抽检 {gid}：kf {len(kf)} 条，下标反查全部比对完成")
+        for e in kf[:5]:
+            print(f"        {json.dumps(e, ensure_ascii=False, separators=(',', ':'))}"
+                  f"   -> {name_of(e['at'], e['ap']) if 'at' in e else '—'}"
+                  f"  ⇒  {name_of(e['vt'], e['vp'])}")
+    print(f"      下标反查真值比对：{checked} 条中不一致 {bad_truth} 条"
+          f" → {'100% 一致 ✓' if bad_truth == 0 else '存在不一致 ✗'}")
+    ok_all = not (bad_field or bad_order or bad_kind or bad_team or bad_idx or bad_truth)
+    return ok_all
+
+
 def player_prefix(name):
     """从选手 in-game name 取队标候选（WOL_QQ / ALL Hakis / ZETA_YukaF）。
 
@@ -965,7 +1178,7 @@ def main():
           f"队名派生 {sum(1 for v in tag_src.values() if v == 'derived')} 支"
           f"（共 {len(tags)} 支）")
 
-    recs, specs, forms, skip, secs, tier_stat = run_pool(tasks, cal, pois, tags)
+    recs, specs, forms, skip, secs, tier_stat, kf_stat = run_pool(tasks, cal, pois, tags)
     print(f"[2/6] 导出 {len(recs)} 场，跳过 {sum(skip.values())} 场"
           + (f"：{skip}" if skip else "（无跳过）") + f"   解析+编码用时 {secs:.1f}s")
 
@@ -1016,6 +1229,7 @@ def main():
     check_gitignore()
     missing = check_teams(forms)
     check_tiers(tier_stat)
+    check_killfeed(kf_stat)
     cleanup()
 
     print(f"\n==== 汇总 ====")

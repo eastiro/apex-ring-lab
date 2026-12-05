@@ -441,6 +441,14 @@
     'rp.ml.ready':      ['ML 终圈就绪 · 基于 R1–R{k}', 'ML final ring ready · from R1–R{k}'],
     'rp.ml.fail':       ['ML 叠层不可用', 'ML overlay unavailable'],
 
+    'rp.kf.down':       ['击倒', 'knocked'],
+    'rp.kf.kill':       ['击杀', 'eliminated'],
+    'rp.kf.rev':        ['拉起', 'revived'],
+    'rp.kf.revd':       ['被拉起', 'revived'],
+    'rp.kf.die':        ['阵亡', 'eliminated'],
+    'rp.kf.resp':       ['复活', 'respawned'],
+    'rp.kf.elim':       ['全队淘汰', 'Squad eliminated'],
+
     'rp.legend.team':   ['本队', 'Own team'],
     'rp.legend.rival':  ['对手', 'Rivals'],
     'rp.legend.ring':   ['当前圈', 'Current ring'],

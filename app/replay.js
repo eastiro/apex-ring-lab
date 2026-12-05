@@ -62,6 +62,7 @@ const S = {
   focusTeam: '',
   compareTeam: '',
   hoverTeam: null,
+  kfSig: '',            // kill-feed signature cache (avoids DOM rebuild per rAF)
 
   // Playback state
   t: 45,
@@ -256,6 +257,9 @@ async function boot() {
 
   bindShell();
   bindUI();
+  if (window.I18N && typeof I18N.onChange === 'function') {
+    I18N.onChange(() => { S.kfSig = ''; renderKillFeed(); });
+  }
 
   try {
     const [ringData, idxData] = await Promise.all([loadRingData(), loadReplayIndex()]);
@@ -373,6 +377,11 @@ function decodeReplayBinary(buf) {
 
   const rings = (hdr.rings || []).slice().sort((a, b) => a.l - b.l);
 
+  // Kill-feed events (optional; older exports do not carry them).
+  const kf = Array.isArray(hdr.kf) ? hdr.kf : [];
+  const teamById = new Map();
+  for (const t of teams) teamById.set(t.id, t);
+
   return {
     id: hdr.id,
     map: hdr.map,
@@ -381,6 +390,8 @@ function decodeReplayBinary(buf) {
     div,
     rings,
     teams,
+    kf,
+    teamById,
   };
 }
 
@@ -548,6 +559,8 @@ async function openMatch(meta, preferFocus, autoplay, wantT) {
 
     S.standingsTick = -1;
     updateHud();
+    S.kfSig = '';
+    renderKillFeed();
     buildLegend();
     buildRingJumps();
     renderFocusCard();
@@ -1025,6 +1038,8 @@ function setFocusTeam(name) {
   renderFocusCard();
   renderStandings();
   buildLegend();
+  S.kfSig = '';
+  renderKillFeed();
 }
 
 function setCompareTeam(name) {
@@ -1110,6 +1125,145 @@ function renderHudEmpty() {
   if ($('heroBadge')) $('heroBadge').textContent = '';
 }
 
+/* -------------------------------------------------------- kill feed ----- */
+const KF_WIN = 30;                 // seconds of combat history kept on screen
+const KF_MQ = (typeof window !== 'undefined' && typeof window.matchMedia === 'function')
+  ? window.matchMedia('(max-width:900px)')
+  : null;
+
+const KF_VERB = {
+  down: ['rp.kf.down', '击倒', 'knocked'],
+  kill: ['rp.kf.kill', '击杀', 'eliminated'],
+  rev:  ['rp.kf.rev',  '拉起', 'revived'],
+  revd: ['rp.kf.revd', '被拉起', 'revived'],
+  die:  ['rp.kf.die',  '阵亡', 'eliminated'],
+  resp: ['rp.kf.resp', '复活', 'respawned'],
+  elim: ['rp.kf.elim', '全队淘汰', 'Squad eliminated'],
+};
+
+function kfVerb(k) {
+  const r = KF_VERB[k];
+  return r ? tr(r[0], r[1], r[2]) : String(k || '');
+}
+
+/* "ZETA_YukaF" -> "ZETA YukaF", "KN_xxxx" -> "KN xxxx" */
+function kfName(team, idx) {
+  if (!team) return '';
+  const p = (team.players || [])[idx];
+  if (!p || !p.name) return '';
+  const nm = String(p.name);
+  const tag = team._short || team.tag || '';
+  if (tag) {
+    const re = new RegExp('^' + tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[_\\s-]+', 'i');
+    if (re.test(nm)) return tag + ' ' + nm.replace(re, '');
+  }
+  return tag ? (tag + ' ' + nm) : nm;
+}
+
+function renderKillFeed() {
+  const host = $('killFeed');
+  if (!host) return;
+  const clear = () => {
+    if (host.innerHTML !== '') host.innerHTML = '';
+    S.kfSig = '';
+  };
+  if (!S.replay || !S.focusTeam) { clear(); return; }
+  const focus = S.replay.teams.find(t => t.name === S.focusTeam);
+  if (!focus) { clear(); return; }
+
+  const kf = Array.isArray(S.replay.kf) ? S.replay.kf : [];
+  const t = S.t;
+  const isMobile = !!(KF_MQ && KF_MQ.matches);
+  const maxRows = isMobile ? 3 : 5;
+  const teamById = S.replay.teamById;
+
+  const list = [];
+  for (const e of kf) {
+    if (!e || typeof e.t !== 'number') continue;
+    if (e.t > t || t - e.t > KF_WIN) continue;
+    if (e.at !== focus.id && e.vt !== focus.id) continue;   // never report other squads
+    list.push(e);
+  }
+  if (focus.elimT != null && t >= focus.elimT && t - focus.elimT <= KF_WIN) {
+    list.push({ t: focus.elimT, k: 'elim' });
+  }
+  if (!list.length) { clear(); return; }
+
+  list.sort((a, b) => a.t - b.t);
+  const shown = list.length > maxRows ? list.slice(list.length - maxRows) : list;
+
+  // Rebuild only when the visible event set / language / breakpoint changes.
+  const sig = focus.id + '|' + maxRows + '|' + (isZh() ? 'z' : 'e') + '|' +
+    shown.map(e => e.t + e.k + (e.at == null ? '' : e.at) + (e.ap == null ? '' : e.ap) +
+      (e.vt == null ? '' : e.vt) + (e.vp == null ? '' : e.vp)).join(',');
+  if (sig === S.kfSig) return;
+  S.kfSig = sig;
+
+  const teamOf = id => (id == null ? null
+    : (teamById ? teamById.get(id) : S.replay.teams.find(x => x.id === id)));
+
+  const rows = [];
+  for (const e of shown) {
+    let cls = '';
+    let verb = '';
+    let x = '';
+    let y = '';
+    const atT = teamOf(e.at);
+    const vtT = teamOf(e.vt);
+
+    if (e.k === 'elim') {
+      cls = 'kf-elim';
+      verb = kfVerb('elim');
+      x = focus._short || shortTeam(focus.name, focus.tag);
+      y = focus.pl != null ? '(#' + focus.pl + ')' : '';
+    } else if (e.k === 'down' || e.k === 'kill') {
+      const mine = e.at === focus.id;
+      cls = e.k === 'kill' ? (mine ? 'kf-kill' : 'kf-kill-v')
+                           : (mine ? 'kf-down' : 'kf-dn-v');
+      verb = kfVerb(e.k);
+      if (mine) {
+        x = kfName(focus, e.ap);
+        y = kfName(vtT, e.vp);
+      } else {
+        // at/ap missing (storm or fall damage): show the victim only
+        x = kfName(atT, e.ap);
+        y = kfName(focus, e.vp);
+      }
+    } else if (e.k === 'rev') {
+      if (e.at != null && e.at === focus.id) {
+        cls = 'kf-rev';
+        verb = kfVerb('rev');
+        x = kfName(focus, e.ap);
+        y = kfName(vtT, e.vp);
+      } else {
+        cls = 'kf-revd';
+        verb = kfVerb('revd');
+        x = kfName(focus, e.vt === focus.id ? e.vp : e.ap);
+      }
+    } else if (e.k === 'die') {
+      cls = 'kf-die';
+      verb = kfVerb('die');
+      x = kfName(focus, e.vt === focus.id ? e.vp : e.ap);
+    } else if (e.k === 'resp') {
+      cls = 'kf-resp';
+      verb = kfVerb('resp');
+      x = kfName(focus, e.vt === focus.id ? e.vp : e.ap);
+    } else {
+      continue;
+    }
+
+    rows.push(
+      '<div class="kf-row ' + cls + '">' +
+        '<span class="kf-t">' + fmtTime(e.t) + '</span>' +
+        (x ? '<span class="kf-x">' + esc(x) + '</span>' : '') +
+        '<span class="kf-v">' + esc(verb) + '</span>' +
+        (y ? '<span class="kf-y">' + esc(y) + '</span>' : '') +
+      '</div>'
+    );
+  }
+  host.innerHTML = rows.join('');
+}
+
 function buildRingJumps() {
   const host = $('ringJumps');
   if (!host) return;
@@ -1135,6 +1289,7 @@ function buildRingJumps() {
       S.standingsTick = -1;
       renderFocusCard();
       renderStandings();
+      renderKillFeed();
       if (S.autoZone) frameActiveZone(true);
       if (S.layers.ml) refreshMlOverlay();
     };
@@ -1487,6 +1642,7 @@ function tick(ts) {
       if (S.layers.ml) refreshMlOverlay();
     }
   }
+  renderKillFeed();
   S.lastTs = ts;
   render();
   requestAnimationFrame(tick);
@@ -2149,6 +2305,7 @@ function bindUI() {
       S.standingsTick = -1;
       renderFocusCard();
       renderStandings();
+      renderKillFeed();
       if (S.autoZone) frameActiveZone(true);
       if (S.layers.ml) refreshMlOverlay();
     });
