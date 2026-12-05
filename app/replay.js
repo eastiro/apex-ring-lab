@@ -63,6 +63,8 @@ const S = {
   compareTeam: '',
   hoverTeam: null,
   kfSig: '',            // kill-feed signature cache (avoids DOM rebuild per rAF)
+  pauseSig: '',         // pause-banner signature cache
+  seekSig: '',          // seek-bar pause-marker signature cache
 
   // Playback state
   t: 45,
@@ -258,7 +260,10 @@ async function boot() {
   bindShell();
   bindUI();
   if (window.I18N && typeof I18N.onChange === 'function') {
-    I18N.onChange(() => { S.kfSig = ''; renderKillFeed(); });
+    I18N.onChange(() => {
+      S.kfSig = ''; S.pauseSig = ''; S.seekSig = '';
+      renderKillFeed(); renderPauseBanner(); renderSeekPauses();
+    });
   }
 
   try {
@@ -380,6 +385,8 @@ function decodeReplayBinary(buf) {
   // Kill-feed & winner Evac Tower events (optional; older exports do not carry them).
   const kf = Array.isArray(hdr.kf) ? hdr.kf : [];
   const evacs = Array.isArray(hdr.evacs) ? hdr.evacs : [];
+  // Admin-pause segments [[t0, t1], ...]; absent on matches that never paused.
+  const pauses = Array.isArray(hdr.pauses) ? hdr.pauses : [];
   const teamById = new Map();
   for (const t of teams) teamById.set(t.id, t);
 
@@ -393,6 +400,7 @@ function decodeReplayBinary(buf) {
     teams,
     kf,
     evacs,
+    pauses,
     teamById,
   };
 }
@@ -562,7 +570,10 @@ async function openMatch(meta, preferFocus, autoplay, wantT) {
     S.standingsTick = -1;
     updateHud();
     S.kfSig = '';
+    S.pauseSig = '';
+    S.seekSig = '';
     renderKillFeed();
+    renderPauseBanner();
     buildLegend();
     buildRingJumps();
     renderFocusCard();
@@ -1062,7 +1073,7 @@ function updatePhaseBadge() {
     if (pb) pb.textContent = '';
     return;
   }
-  const rs = ringStateAt(S.replay.rings, S.t);
+  const rs = ringStateAt(S.replay.rings, S.t, S.replay.pauses);
   if (S.t < 45) {
     pb.textContent = tr('rp.phase.drop', '落地搜刮', 'Drop');
   } else if (rs.current && rs.current.shrinking) {
@@ -1142,6 +1153,93 @@ const KF_VERB = {
   resp: ['rp.kf.resp', '复活', 'respawned'],
   elim: ['rp.kf.elim', '全队淘汰', 'Squad eliminated'],
 };
+
+/* ------------------------------------------------- pause banner / toast --- */
+/* 手动停在暂停段里（暂停播放）时，舞台顶部居中的极简状态条。
+   只有「人为停进去」才出现；播放中会被自动跳过，看不到它。 */
+function renderPauseBanner() {
+  const el = $('pauseBanner');
+  if (!el) return;
+  const pz = S.replay ? pauseAt(S.replay.pauses, S.t) : null;
+  const show = !!pz && !S.playing;
+  if (!show) {
+    if (!el.hidden) el.hidden = true;
+    S.pauseSig = '';
+    return;
+  }
+  const sig = pz[0] + '|' + pz[1] + '|' + (isZh() ? 'z' : 'e');
+  if (el.hidden) el.hidden = false;
+  if (sig === S.pauseSig) return;       // 2.5s 轮询式调用，签名不变就不重写 DOM
+  S.pauseSig = sig;
+
+  el.innerHTML =
+    '<span class="pb-span">' +
+      esc(tr('rp.pause.banner', '裁判暂停中 {a}–{b}', 'Match paused {a}–{b}',
+             { a: fmtTime(pz[0]), b: fmtTime(pz[1]) })) +
+    '</span>' +
+    '<button type="button" class="pb-skip">' +
+      esc(tr('rp.pause.skip', '跳至恢复', 'Skip to resume')) +
+    '</button>';
+
+  const btn = el.querySelector('.pb-skip');
+  if (btn) {
+    btn.onclick = () => {
+      if (!S.replay) return;
+      S.t = clamp(pz[1], 0, S.dur);
+      S.standingsTick = -1;
+      syncTimelineUI();
+      renderFocusCard();
+      renderStandings();
+      renderKillFeed();
+      if (S.autoZone) frameActiveZone(true);
+      if (S.layers.ml) refreshMlOverlay();
+      S.pauseSig = '';
+      renderPauseBanner();
+    };
+  }
+}
+
+/* 2.5 秒自动消失的顶部轻量提示；不弹窗、不打断播放。 */
+let pauseToastTimer = 0;
+function showPauseToast(pz) {
+  const el = $('pauseToast');
+  if (!el) return;
+  el.textContent = tr('rp.pause.toast', '已跳过裁判暂停 {a}–{b}（{d}）',
+                      'Skipped admin pause {a}–{b} ({d})',
+                      { a: fmtTime(pz[0]), b: fmtTime(pz[1]),
+                        d: fmtDuration(pz[1] - pz[0]) });
+  el.hidden = false;
+  if (pauseToastTimer) clearTimeout(pauseToastTimer);
+  pauseToastTimer = setTimeout(() => {
+    pauseToastTimer = 0;
+    const t = $('pauseToast');
+    if (t) t.hidden = true;
+  }, 2500);
+}
+
+/* 进度条轨道上的暂停段底纹：把每个 [p0, p1] 投影成 [p0/dur, p1/dur] 的色块。 */
+function renderSeekPauses() {
+  const host = $('seekPause');
+  if (!host) return;
+  const pauses = S.replay && Array.isArray(S.replay.pauses) ? S.replay.pauses : [];
+  const dur = S.dur > 0 ? S.dur : 0;
+  const sig = pauses.length + '|' + dur;
+  if (sig === S.seekSig) return;
+  S.seekSig = sig;
+  host.innerHTML = '';
+  if (!pauses.length || !dur) return;
+  for (const p of pauses) {
+    if (!p || p.length < 2) continue;
+    const a = clamp(p[0] / dur, 0, 1);
+    const b = clamp(p[1] / dur, 0, 1);
+    if (b <= a) continue;
+    const seg = document.createElement('i');
+    seg.className = 'skp-seg';
+    seg.style.left = (a * 100).toFixed(3) + '%';
+    seg.style.width = ((b - a) * 100).toFixed(3) + '%';
+    host.appendChild(seg);
+  }
+}
 
 function kfVerb(k) {
   const r = KF_VERB[k];
@@ -1345,6 +1443,7 @@ function syncTimelineUI() {
     sb.value = Math.round(frac * 1000);
     sb.style.setProperty('--p', (frac * 100).toFixed(2) + '%');
   }
+  renderSeekPauses();
   if (trEl) {
     trEl.textContent = fmtTime(S.t) + ' / ' + fmtTime(S.dur);
   }
@@ -1427,7 +1526,46 @@ function activeRingLevelAt(rings, t) {
   return lv;
 }
 
-function ringStateAt(rings, t) {
+/* ------------------------------------------------------- admin pauses ---- */
+/* 返回包含 t 的暂停区间 [p0, p1]（左闭右开），没有则 null。 */
+function pauseAt(pauses, t) {
+  if (!Array.isArray(pauses)) return null;
+  for (let i = 0; i < pauses.length; i++) {
+    const p = pauses[i];
+    if (!p || p.length < 2) continue;
+    if (t >= p[0] && t < p[1]) return p;
+  }
+  return null;
+}
+
+/* 区间 [a, b] 与所有暂停段的重叠总秒数。 */
+function pausedOverlap(a, b, pauses) {
+  if (!Array.isArray(pauses) || !pauses.length || b <= a) return 0;
+  let sum = 0;
+  for (let i = 0; i < pauses.length; i++) {
+    const p = pauses[i];
+    if (!p || p.length < 2) continue;
+    const lo = Math.max(a, p[0]);
+    const hi = Math.min(b, p[1]);
+    if (hi > lo) sum += hi - lo;
+  }
+  return sum;
+}
+
+/* 02:27–04:30 这种区间文案；时长写成 2分03秒 / 2m 03s。 */
+function fmtSpan(a, b) {
+  return fmtTime(a) + '–' + fmtTime(b);
+}
+
+function fmtDuration(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  if (isZh()) return m + '分' + String(r).padStart(2, '0') + '秒';
+  return m + 'm ' + String(r).padStart(2, '0') + 's';
+}
+
+function ringStateAt(rings, t, pauses) {
   if (!rings || !rings.length) return { current: null, next: null, knownLevel: 0 };
 
   let current = null;
@@ -1447,8 +1585,12 @@ function ringStateAt(rings, t) {
     const r = rings[i];
     const nxt = rings[i + 1] || null;
     if (t >= r.ts && t <= r.te) {
+      // 裁判暂停期间毒圈不缩：把暂停时长从圈的总时长与已过时长里都扣掉，
+      // 于是暂停段内 u 完全不动（毒圈静止），恢复后按真实速度继续缩。
       const span = Math.max(1, r.te - r.ts);
-      const u = clamp((t - r.ts) / span, 0, 1);
+      const effSpan = Math.max(1, span - pausedOverlap(r.ts, r.te, pauses));
+      const effElapsed = Math.max(0, (t - r.ts) - pausedOverlap(r.ts, t, pauses));
+      const u = clamp(effElapsed / effSpan, 0, 1);
       const x0 = r.x0 != null ? r.x0 : r.x;
       const y0 = r.y0 != null ? r.y0 : r.y;
       const r0 = r.r0 != null ? r.r0 : r.r;
@@ -1491,7 +1633,7 @@ async function refreshMlOverlay() {
     return;
   }
 
-  const rs = ringStateAt(S.replay.rings, S.t);
+  const rs = ringStateAt(S.replay.rings, S.t, S.replay.pauses);
   const k = clamp(rs.knownLevel || 1, 1, 4);
   const key = S.replay.id + '|' + k;
 
@@ -1523,7 +1665,7 @@ async function refreshMlOverlay() {
       if (S.mlCache.size > 24) {
         S.mlCache.delete(S.mlCache.keys().next().value);
       }
-      if (S.replay && S.replay.id + '|' + clamp(ringStateAt(S.replay.rings, S.t).knownLevel || 1, 1, 4) === key) {
+      if (S.replay && S.replay.id + '|' + clamp(ringStateAt(S.replay.rings, S.t, S.replay.pauses).knownLevel || 1, 1, 4) === key) {
         S.mlResult = res;
         if (hud) {
           hud.hidden = false;
@@ -1613,7 +1755,7 @@ function fitView() {
 
 function frameActiveZone(immediate) {
   if (!S.replay) { fitView(); return; }
-  const rs = ringStateAt(S.replay.rings, S.t);
+  const rs = ringStateAt(S.replay.rings, S.t, S.replay.pauses);
   const z = (rs.current && rs.current.r > 20) ? rs.current : rs.next;
   if (!z || z.r >= W * 0.42) {
     fitView();
@@ -1648,6 +1790,20 @@ function tick(ts) {
       S.playing = false;
       updatePlayButton();
     }
+    // 播放中撞进裁判暂停段：直接跳到恢复时刻，不回放 60 人定格的死时间。
+    // 只认「刚跨进区间」这一瞬间，避免在段内反复触发。
+    const pz = pauseAt(S.replay.pauses, S.t);
+    if (pz && S.t >= pz[0] + 0.5) {
+      S.t = pz[1];
+      syncTimelineUI();
+      S.standingsTick = -1;
+      renderFocusCard();
+      renderStandings();
+      renderKillFeed();
+      if (S.autoZone) frameActiveZone(true);
+      if (S.layers.ml) refreshMlOverlay();
+      showPauseToast(pz);
+    }
     syncTimelineUI();
     if (S.autoZone) frameActiveZone(false);
 
@@ -1660,6 +1816,7 @@ function tick(ts) {
     }
   }
   renderKillFeed();
+  renderPauseBanner();
   S.lastTs = ts;
   render();
   requestAnimationFrame(tick);
@@ -1696,7 +1853,7 @@ function render() {
   }
 
   if (S.replay) {
-    const rs = ringStateAt(S.replay.rings, S.t);
+    const rs = ringStateAt(S.replay.rings, S.t, S.replay.pauses);
     drawRings(ctx, rs, S.replay.rings);
     drawSquads(ctx, S.replay);
     drawEvacTowers(ctx, S.replay);
@@ -2405,6 +2562,8 @@ function bindUI() {
       renderFocusCard();
       renderStandings();
       renderKillFeed();
+      S.pauseSig = '';
+      renderPauseBanner();
       if (S.autoZone) frameActiveZone(true);
       if (S.layers.ml) refreshMlOverlay();
     });

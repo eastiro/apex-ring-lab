@@ -545,6 +545,42 @@ def extract_killfeed(events, pos_of, win_tid):
     return kf
 
 
+# ================================================================ A6 裁判暂停
+# ALGS 线下赛的 Admin Pause：暂停期间 LiveAPI 墙钟仍在走，但全场 60 人都定格不动。
+# 判定特征非常干净——把「全场所有选手」在 t>=40 之后出现过的时间戳并成一个集合，
+# 正常比赛逐秒都有帧，相邻时间戳差值只可能是 1；一旦出现 >= 25 秒的空洞，
+# 就是一次裁判暂停。全库实测：942 场里精准命中 13 场 / 15 段，
+# 区间跨度 88s–557s，零误报（最小的 88s 也远大于任何正常掉帧）。
+PAUSE_MIN_GAP = 25      # 秒；相邻时间戳差值达到此值即判为暂停
+PAUSE_T0 = 40           # 秒；跳伞阶段个别选手还没落点数据，从 40s 起算
+
+
+def extract_pauses(positions, min_gap=PAUSE_MIN_GAP):
+    """从 positions 里检出裁判暂停区间。
+
+    positions: {hash: [{"t":16,"x":..,"y":..,"z":..}, ...]}
+    返回 [[t0, t1], ...]，按时间升序；无暂停返回 []。
+
+    这里刻意只看「时间戳有没有空洞」，不看坐标是否不变——60 人同时定格虽然
+    也会让坐标不变，但坐标复用、数据清洗都可能制造假静止；而时间戳空洞是硬证据。
+    """
+    ts = set()
+    for frames in positions.values():
+        for fr in frames or []:
+            t = fr.get("t")
+            if t is None:
+                continue
+            t = int(t)
+            if t >= PAUSE_T0:
+                ts.add(t)
+    ordered = sorted(ts)
+    out = []
+    for t0, t1 in zip(ordered, ordered[1:]):
+        if t1 - t0 >= min_gap:
+            out.append([t0, t1])
+    return out
+
+
 def work(task):
     """解析并编码一场。task = (gid, path, match_row)。"""
     gid, path, mrow = task
@@ -565,6 +601,9 @@ def work(task):
     # 少数场次收录不全（实测 34 场 19 队、41 场 59 人），不丢弃，按实际规模导出
     if not 1 <= len(allp) <= 60:
         return {"id": gid, "ok": False, "reason": f"{len(allp)} players (bad)"}
+
+    # ---- 裁判暂停：全场 60 人的时间戳出现 >=25s 空洞即为一次 Admin Pause
+    pauses = extract_pauses(pos)
 
     # ---- 队伍 / 队员
     teams = {}
@@ -688,6 +727,9 @@ def work(task):
 
     header = {"id": gid, "map": mp, "dur": dur, "step": STEP, "div": DIV,
               "rings": rings_out, "teams": hteams, "kf": kf, "evacs": evacs}
+    # 只有真的发生过裁判暂停才写这个字段，其余场次保持体积零增长
+    if pauses:
+        header["pauses"] = pauses
     hb = json.dumps(header, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # mtime=0：gzip 头不留时间戳，否则重复运行字节不一致（幂等要求）
     blob = gzip.compress(struct.pack("<I", len(hb)) + hb + b"".join(blocks),
@@ -725,7 +767,8 @@ def work(task):
             "forms": forms,
             "tier_stat": {"players": n_tier_players, "with": n_tier_with,
                           "ev": n_tier_ev},
-            "kf_stat": {"n": len(kf), "max": len(kf), "cnt": kf_cnt}}
+            "kf_stat": {"n": len(kf), "max": len(kf), "cnt": kf_cnt},
+            "pauses": pauses}
 
 
 # ================================================================ 主流程
@@ -753,6 +796,7 @@ def run_pool(tasks, cal, pois, tags):
     recs, specs, forms, skip = [], [], {}, {}
     tier_stat = {"players": 0, "with": 0, "ev": 0}
     kf_stat = {"n": 0, "max": 0, "matches": 0, "cnt": {k: 0 for k in KF_KINDS}}
+    pause_stat = {"matches": 0, "segments": 0, "detail": []}
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=jobs, initializer=_init,
                              initargs=(cal, pois, tags)) as ex:
@@ -784,11 +828,16 @@ def run_pool(tasks, cal, pois, tags):
             kf_stat["matches"] += 1
             for kk, vv in (ks.get("cnt") or {}).items():
                 kf_stat["cnt"][kk] = kf_stat["cnt"].get(kk, 0) + vv
+            pz = r.get("pauses") or []
+            if pz:
+                pause_stat["matches"] += 1
+                pause_stat["segments"] += len(pz)
+                pause_stat["detail"].append((r["id"], pz))
             done += 1
             if done % 150 == 0:
                 print(f"      {done}/{len(tasks)}   {time.time() - t0:.0f}s", flush=True)
     return (recs, specs, forms, skip, time.time() - t0,
-            tier_stat, kf_stat)
+            tier_stat, kf_stat, pause_stat)
 
 
 def median_date(values):
@@ -1086,6 +1135,57 @@ def check_killfeed(st):
     return ok_all
 
 
+def check_pauses(st):
+    """裁判暂停自检：命中场数/段数 + 逐段读出产物复核 + 两个已知样本核对。"""
+    print(f"      命中裁判暂停的对局 {st['matches']} 场 / 共 {st['segments']} 段"
+          f"（预期 13 场 / 15 段）")
+    for gid, pz in sorted(st["detail"]):
+        print(f"        {gid}  {pz}")
+
+    # 产物侧复核：header.pauses 必须与工作进程报回的一致，且没有暂停的场次不得有该字段
+    bad_field = bad_match = 0
+    n_with = n_seg = 0
+    expect = {gid: pz for gid, pz in st["detail"]}
+    for f in sorted(OUT_M.glob("*.bin.gz")):
+        raw = gzip.decompress(f.read_bytes())
+        hl = struct.unpack("<I", raw[:4])[0]
+        hdr = json.loads(raw[4:4 + hl].decode("utf-8"))
+        got = hdr.get("pauses")
+        want = expect.get(hdr["id"])
+        if want is None:
+            if got:
+                bad_field += 1
+        else:
+            if got != want:
+                bad_match += 1
+            else:
+                n_with += 1
+                n_seg += len(got)
+        if got:
+            for a, b in got:
+                if not (0 < a < b <= hdr["dur"] + 1):
+                    bad_field += 1
+
+    # 两个已知真值样本
+    checks = [
+        ("47cc9c99034cd77f53dced07ced3e668", [[147, 270]]),
+        ("0c639a02b73e72000e8adcc0f7d5abe9", [[385, 699], [719, 1276]]),
+    ]
+    bad_sample = 0
+    for gid, want in checks:
+        got = expect.get(gid)
+        ok = got == want
+        if not ok:
+            bad_sample += 1
+        print(f"        样本 {gid}  期望 {want}  实得 {got}  "
+              f"{'✓' if ok else '✗'}")
+
+    print(f"      产物复核：带 pauses 的 {n_with} 场 / {n_seg} 段；"
+          f"无暂停场次误带 {bad_field} 处；与工作进程不一致 {bad_match} 处；"
+          f"已知样本不符 {bad_sample} 处")
+    return not (bad_field or bad_match or bad_sample)
+
+
 def player_prefix(name):
     """从选手 in-game name 取队标候选（WOL_QQ / ALL Hakis / ZETA_YukaF）。
 
@@ -1232,7 +1332,7 @@ def main():
           f"队名派生 {sum(1 for v in tag_src.values() if v == 'derived')} 支"
           f"（共 {len(tags)} 支）")
 
-    recs, specs, forms, skip, secs, tier_stat, kf_stat = run_pool(tasks, cal, pois, tags)
+    recs, specs, forms, skip, secs, tier_stat, kf_stat, pause_stat = run_pool(tasks, cal, pois, tags)
     print(f"[2/6] 导出 {len(recs)} 场，跳过 {sum(skip.values())} 场"
           + (f"：{skip}" if skip else "（无跳过）") + f"   解析+编码用时 {secs:.1f}s")
 
@@ -1284,6 +1384,7 @@ def main():
     missing = check_teams(forms)
     check_tiers(tier_stat)
     check_killfeed(kf_stat)
+    check_pauses(pause_stat)
     cleanup()
 
     print(f"\n==== 汇总 ====")

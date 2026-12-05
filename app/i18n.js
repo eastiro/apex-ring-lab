@@ -441,6 +441,11 @@
     'rp.ml.ready':      ['ML 终圈就绪 · 基于 R1–R{k}', 'ML final ring ready · from R1–R{k}'],
     'rp.ml.fail':       ['ML 叠层不可用', 'ML overlay unavailable'],
 
+    'rp.pause.banner':  ['裁判暂停中 {a}–{b}', 'Match paused {a}–{b}'],
+    'rp.pause.skip':    ['跳至恢复', 'Skip to resume'],
+    'rp.pause.toast':   ['已跳过裁判暂停 {a}–{b}（{d}）', 'Skipped admin pause {a}–{b} ({d})'],
+    'rp.pause.legend':  ['裁判暂停', 'Admin pause'],
+
     'rp.kf.down':       ['击倒', 'knocked'],
     'rp.kf.kill':       ['击杀', 'eliminated'],
     'rp.kf.rev':        ['拉起', 'revived'],

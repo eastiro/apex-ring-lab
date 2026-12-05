@@ -48,6 +48,9 @@
 
     <div id="mlHud" hidden></div>
 
+    <div id="pauseBanner" hidden></div>
+    <div id="pauseToast" hidden></div>
+
     <div id="killFeed" aria-live="off"></div>
 
     <div id="playerBar">
@@ -59,7 +62,10 @@
         <button data-speed="20" data-i18n="rp.spd.20">20x</button>
       </div>
       <div id="timeRead">00:00 / 20:30</div>
-      <input id="seekBar" class="rb-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="seek">
+      <div id="seekWrap">
+        <div id="seekPause" aria-hidden="true"></div>
+        <input id="seekBar" class="rb-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="seek">
+      </div>
       <div id="ringJumps">
         <button data-jump="drop" data-i18n="rp.jump.drop">落地</button>
         <button data-jump="1" data-i18n="rp.jump.r1">R1</button>

@@ -244,6 +244,84 @@
 .kf-evac-no{border-left-color:var(--dim)}
 .kf-evac-no .kf-v{color:var(--dim)}
 
+/* ------------------------------------------------- admin pause --- */
+/* 舞台顶部居中的极简状态条：只出现在「手动停在暂停段里」时。
+   顶部留 12px，靠 max-width 与左右内缩避开左上 #mapHud 与右上 #killFeed。 */
+#pauseBanner{
+  position:absolute;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:2;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  /* 居中但绝不伸进左上 #mapHud / 右上 #killFeed：两侧各预留 340px 安全带 */
+  max-width:min(420px, max(180px, calc(100% - 680px)));
+  padding:5px 8px 5px 10px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:3px solid var(--warn);
+  border-radius:6px;
+  font-size:var(--fs-xs);
+  line-height:1.3;
+  color:var(--txt);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+#pauseBanner[hidden]{display:none}
+#pauseBanner .pb-tag{
+  flex:0 0 auto;
+  color:var(--warn);
+  font-weight:650;
+}
+#pauseBanner .pb-span{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:#b6bfd4;
+}
+#pauseBanner .pb-skip{
+  flex:0 0 auto;
+  font:inherit;
+  font-size:var(--fs-xs);
+  line-height:1.2;
+  padding:3px 8px;
+  border-radius:4px;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  color:var(--txt);
+  cursor:pointer;
+  white-space:nowrap;
+}
+#pauseBanner .pb-skip:hover{border-color:#3b4359; background:#1c212e}
+
+/* 自动跳过时 2.5 秒消失的轻提示，同样居中，不与上面那条同时出现 */
+#pauseToast{
+  position:absolute;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:2;
+  max-width:min(420px, max(180px, calc(100% - 680px)));
+  padding:5px 10px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:3px solid var(--warn);
+  border-radius:6px;
+  font-size:var(--fs-xs);
+  line-height:1.3;
+  color:#b6bfd4;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  pointer-events:none;
+}
+#pauseToast[hidden]{display:none}
+/* 横幅在场时把轻提示让到它下面一行，永不重叠 */
+#pauseBanner:not([hidden]) ~ #pauseToast{top:46px}
+
 /* ------------------------------------------------ player bar --- */
 #playerBar{
   position:absolute;
@@ -294,9 +372,36 @@
   letter-spacing:.01em;
 }
 
-#seekBar{
+/* 进度条容器：轨道正下方画暂停段底纹（3px 细条），input 本体行为完全不变 */
+#seekWrap{
+  position:relative;
   flex:1 1 auto;
   min-width:56px;
+  display:flex;
+  align-items:center;
+  height:14px;
+}
+#seekPause{
+  position:absolute;
+  left:0; right:0;
+  top:50%;
+  height:4px;
+  margin-top:3px;          /* 紧贴 4px 轨道下沿 */
+  border-radius:0 0 2px 2px;
+  pointer-events:none;
+}
+#seekPause:empty{display:none}
+#seekPause .skp-seg{
+  position:absolute;
+  top:0; bottom:0;
+  background:#a07a2c;      /* 低饱和琥珀：看得清，又不抢进度主色 */
+  border-radius:1px;
+}
+
+#seekBar{
+  flex:1 1 auto;
+  min-width:0;
+  width:100%;
   margin:0;
   height:4px;
   -webkit-appearance:none;
@@ -305,6 +410,7 @@
   border-radius:2px;
   outline:none;
   cursor:pointer;
+  position:relative;
 }
 #seekBar::-webkit-slider-thumb{
   -webkit-appearance:none;
@@ -909,6 +1015,25 @@
   .kf-x{max-width:110px}
   .kf-y{max-width:96px}
 
+  /* 移动端顶部被 #mapHud 占满，暂停条落到它下方，避开左上角核心 HUD */
+  #pauseBanner,
+  #pauseToast{
+    top:84px;
+    left:8px; right:8px;
+    transform:none;
+    max-width:calc(100% - 16px);
+  }
+  #pauseBanner{padding:4px 5px 4px 8px; gap:6px}
+  #pauseBanner .pb-tag{display:none}
+  #pauseBanner .pb-skip{padding:3px 7px}
+  #mlHud:not([hidden]) ~ #pauseBanner,
+  #mlHud:not([hidden]) ~ #pauseToast{top:112px}
+  /* 暂停条与 killFeed 抢同一块位置时，把播报条整体下推 */
+  #pauseBanner:not([hidden]) ~ #killFeed{top:132px}
+  #mlHud:not([hidden]) ~ #pauseBanner:not([hidden]) ~ #killFeed{top:160px}
+  #pauseBanner:not([hidden]) ~ #pauseToast{top:132px}
+  #mlHud:not([hidden]) ~ #pauseBanner:not([hidden]) ~ #pauseToast{top:160px}
+
   #legend{
     left:8px;
     bottom:92px;
@@ -933,7 +1058,8 @@
   }
   #btnPlay{grid-area:play; min-width:0; padding:4px 8px}
   #timeRead{grid-area:time; font-size:var(--fs-xs)}
-  #seekBar{grid-area:seek; min-width:0; margin:0}
+  #seekWrap{grid-area:seek; min-width:0}
+  #seekBar{min-width:0; margin:0}
   .pb-cam{grid-area:cam; gap:3px}
   #btnZoomRing,
   #btnFit{min-width:0; padding:4px 6px}
