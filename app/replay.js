@@ -1178,13 +1178,14 @@ function renderKillFeed() {
   const teamById = S.replay.teamById;
 
   const list = [];
+  const win = Math.max(KF_WIN, (S.speed || 10) * 4.5);
   for (const e of kf) {
     if (!e || typeof e.t !== 'number') continue;
-    if (e.t > t || t - e.t > KF_WIN) continue;
+    if (e.t > t || t - e.t > win) continue;
     if (e.at !== focus.id && e.vt !== focus.id) continue;   // never report other squads
     list.push(e);
   }
-  if (focus.elimT != null && t >= focus.elimT && t - focus.elimT <= KF_WIN) {
+  if (focus.elimT != null && t >= focus.elimT && t - focus.elimT <= win) {
     list.push({ t: focus.elimT, k: 'elim' });
   }
   if (!list.length) { clear(); return; }
