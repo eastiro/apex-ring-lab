@@ -448,6 +448,10 @@
     'rp.kf.die':        ['阵亡', 'eliminated'],
     'rp.kf.resp':       ['复活', 'respawned'],
     'rp.kf.elim':       ['全队淘汰', 'Squad eliminated'],
+    'rp.kf.evacRide':   ['起伞·坐飞 {n}人', 'Evac ({n} flew)'],
+    'rp.kf.evacNo':     ['起伞·未坐', 'Evac (unused)'],
+    'rp.evac.pinRide':  ['起伞·飞', 'Evac'],
+    'rp.evac.pinNo':    ['起伞·未坐', 'Evac (no)'],
 
     'rp.legend.team':   ['本队', 'Own team'],
     'rp.legend.rival':  ['对手', 'Rivals'],

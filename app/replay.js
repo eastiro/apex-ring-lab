@@ -377,8 +377,9 @@ function decodeReplayBinary(buf) {
 
   const rings = (hdr.rings || []).slice().sort((a, b) => a.l - b.l);
 
-  // Kill-feed events (optional; older exports do not carry them).
+  // Kill-feed & winner Evac Tower events (optional; older exports do not carry them).
   const kf = Array.isArray(hdr.kf) ? hdr.kf : [];
+  const evacs = Array.isArray(hdr.evacs) ? hdr.evacs : [];
   const teamById = new Map();
   for (const t of teams) teamById.set(t.id, t);
 
@@ -391,6 +392,7 @@ function decodeReplayBinary(buf) {
     rings,
     teams,
     kf,
+    evacs,
     teamById,
   };
 }
@@ -1188,6 +1190,13 @@ function renderKillFeed() {
   if (focus.elimT != null && t >= focus.elimT && t - focus.elimT <= win) {
     list.push({ t: focus.elimT, k: 'elim' });
   }
+  if (focus.win && Array.isArray(S.replay.evacs)) {
+    for (const ev of S.replay.evacs) {
+      if (!ev || typeof ev.t !== 'number') continue;
+      if (ev.t > t || t - ev.t > win) continue;
+      list.push({ t: ev.t, k: 'evac', ap: ev.p, rode: ev.rode || 0 });
+    }
+  }
   if (!list.length) { clear(); return; }
 
   list.sort((a, b) => a.t - b.t);
@@ -1196,7 +1205,7 @@ function renderKillFeed() {
   // Rebuild only when the visible event set / language / breakpoint changes.
   const sig = focus.id + '|' + maxRows + '|' + (isZh() ? 'z' : 'e') + '|' +
     shown.map(e => e.t + e.k + (e.at == null ? '' : e.at) + (e.ap == null ? '' : e.ap) +
-      (e.vt == null ? '' : e.vt) + (e.vp == null ? '' : e.vp)).join(',');
+      (e.vt == null ? '' : e.vt) + (e.vp == null ? '' : e.vp) + (e.rode == null ? '' : 'r' + e.rode)).join(',');
   if (sig === S.kfSig) return;
   S.kfSig = sig;
 
@@ -1217,6 +1226,13 @@ function renderKillFeed() {
       verb = kfVerb('elim');
       x = focus._short || shortTeam(focus.name, focus.tag);
       y = focus.pl != null ? '(#' + focus.pl + ')' : '';
+    } else if (e.k === 'evac') {
+      const rode = e.rode || 0;
+      cls = rode > 0 ? 'kf-evac' : 'kf-evac-no';
+      verb = rode > 0
+        ? tr('rp.kf.evacRide', '起伞·坐飞 {n}人', 'Evac ({n} flew)', { n: rode })
+        : tr('rp.kf.evacNo', '起伞·未坐', 'Evac (unused)');
+      x = kfName(focus, e.ap);
     } else if (e.k === 'down' || e.k === 'kill') {
       const mine = e.at === focus.id;
       cls = e.k === 'kill' ? (mine ? 'kf-kill' : 'kf-kill-v')
@@ -1683,6 +1699,7 @@ function render() {
     const rs = ringStateAt(S.replay.rings, S.t);
     drawRings(ctx, rs, S.replay.rings);
     drawSquads(ctx, S.replay);
+    drawEvacTowers(ctx, S.replay);
   }
 
   if (S.hoverTeam) {
@@ -2041,6 +2058,87 @@ function drawHighlightSquad(ctx, team, step, col, isFocus) {
       ? `${team._short} #${team.pl}`
       : `${team._short} · ${alivePts.length}/${team.players.length}`;
     drawPill(ctx, cx, cy - 18, statusTxt, col, 'rgba(9,11,15,0.92)');
+  }
+  ctx.restore();
+}
+
+function drawEvacTowers(ctx, rep) {
+  const evacs = rep.evacs;
+  if (!evacs || !evacs.length) return;
+  const focus = rep.teams.find(t => t.name === S.focusTeam);
+  if (!focus || !focus.win) return;
+
+  // Locate Focus Team's pill anchor so active Evac pill never covers WOL · 3/3
+  const step = rep.step || 3;
+  let fcx = null, fcy = Infinity, fcnt = 0;
+  for (const p of focus.players) {
+    const dead = isPlayerDeadAt(p, focus, S.t);
+    const sampleT = dead ? (p.dieT != null ? p.dieT : (focus.elimT || S.t)) : S.t;
+    const w = samplePlayerAt(p, step, sampleT);
+    if (!w) continue;
+    const pt = toScreen(w.x, w.y);
+    fcx = (fcx || 0) + pt.x;
+    if (pt.y < fcy) fcy = pt.y;
+    fcnt++;
+  }
+  if (fcnt > 0) {
+    fcx /= fcnt;
+    fcy -= 18;
+  }
+
+  ctx.save();
+  for (const e of evacs) {
+    if (e.t == null || e.x == null || e.y == null) continue;
+    const age = S.t - e.t;
+    if (age < 0) continue;
+    const s = toScreen(e.x, e.y);
+    if (s.x < -30 || s.x > S.cw + 30 || s.y < -30 || s.y > S.ch + 30) continue;
+    const rode = (e.rode || 0) > 0;
+    const col = rode ? '#ffb020' : '#8f98ad';
+
+    if (age <= 45) {
+      // Minimalist vector Evac Tower (mast + canopy arc) with dark halo
+      const drawGlyph = (lw, strokeCol) => {
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y + 7);
+        ctx.lineTo(s.x, s.y - 4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(s.x, s.y - 2, 7, Math.PI * 1.08, Math.PI * 1.92);
+        ctx.stroke();
+      };
+      drawGlyph(4.4, 'rgba(9,11,15,0.9)');
+      drawGlyph(2.0, col);
+
+      const lbl = rode
+        ? tr('rp.evac.pinRide', '起伞·飞', 'Evac')
+        : tr('rp.evac.pinNo', '起伞·未坐', 'Evac (no)');
+      let px = s.x;
+      let py = s.y - 20;
+      if (fcnt > 0 && Math.abs(px - fcx) < 76 && Math.abs(py - fcy) < 24) {
+        py = Math.min(py, fcy - 24);
+        if (py < 18) {
+          py = fcy;
+          px = fcx + (fcx > S.cw - 110 ? -74 : 74);
+        }
+      }
+      drawPill(ctx, px, py, lbl, col, 'rgba(9,11,15,0.92)');
+    } else {
+      // Earlier Evac Tower deploy pin (quiet, non-intrusive)
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(9,11,15,0.85)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
   }
   ctx.restore();
 }

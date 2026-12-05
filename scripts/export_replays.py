@@ -318,6 +318,59 @@ def poi_index_at(pois, x, y):
     return best
 
 
+def extract_evacs(events, pos, pos_of, win_tid, win_hashes, kx, bx, ky, by):
+    """抽吃鸡队起伞（Evac Tower）坐标，并用 Z 轴高度抬升判断是否真的坐伞起飞。
+
+    返回 [{"t": 492, "x": 8420, "y": 6120, "p": 0, "rode": 2}, ...]（按 t 升序）：
+      - p: 放伞选手在吃鸡队 players 中的下标（0/1/2）
+      - rode: 放伞后 2~40 秒内 Z 轴拉升 >= 900 单位的吃鸡队队员人数（0=未坐，1..3=坐飞人数）
+    """
+    if not win_hashes:
+        return []
+    raw_evacs = []
+    for e in events:
+        if not isinstance(e, dict) or e.get("type") != "use":
+            continue
+        if "evac" not in str(e.get("item") or "").lower():
+            continue
+        h, t = e.get("hash"), e.get("t")
+        if h not in win_hashes or t is None:
+            continue
+        raw_evacs.append((float(t), h))
+    if not raw_evacs:
+        return []
+
+    raw_evacs.sort(key=lambda z: z[0])
+    out = []
+    for t0, h0 in raw_evacs:
+        if out and abs(t0 - out[-1]["t"]) <= 3.0:
+            continue
+        gx, gy = _interp(pos.get(h0) or [], np.array([t0], dtype=np.float64), kx, bx, ky, by)
+        if gx is None:
+            continue
+        x = int(max(0, min(16384, round(float(gx[0])))))
+        y = int(max(0, min(16384, round(float(gy[0])))))
+        loc = pos_of.get(h0)
+        p_idx = loc[1] if (loc and loc[0] == win_tid) else 0
+
+        # 检查吃鸡队 3 人中谁在 [t0+2, t0+40] 内有明显升空（Δz >= 900）
+        rode = 0
+        for wh in win_hashes:
+            pts = [pt for pt in (pos.get(wh) or []) if "z" in pt and "t" in pt]
+            if not pts:
+                continue
+            base = [pt["z"] for pt in pts if t0 - 6.0 <= pt["t"] <= t0 + 2.0]
+            if not base:
+                bef = [pt["z"] for pt in pts if pt["t"] <= t0 + 2.0]
+                if bef:
+                    base = [bef[-1]]
+            after = [pt["z"] for pt in pts if t0 + 2.0 <= pt["t"] <= t0 + 40.0]
+            if base and after and (max(after) - (sum(base) / len(base))) >= 900.0:
+                rode += 1
+        out.append({"t": int(round(t0)), "x": x, "y": y, "p": p_idx, "rode": rode})
+    return out
+
+
 # ================================================================ worker 侧
 # initializer 注入；worker 内只读，不跨进程共享可变状态。
 _CAL = None
@@ -590,6 +643,7 @@ def work(task):
     win_hashes = {h for h, _ in teams.get(win_tid, [])}
     tiers_map = extract_tiers(events, win_hashes) if win_tid in teams else {}
     kf = extract_killfeed(events, pos_of, win_tid)
+    evacs = extract_evacs(events, pos, pos_of, win_tid, win_hashes, kx, bx, ky, by)
     for tid in order:
         pl = placement[tid]
         ti = info[tid]
@@ -633,7 +687,7 @@ def work(task):
             blocks.append(pair.tobytes())
 
     header = {"id": gid, "map": mp, "dur": dur, "step": STEP, "div": DIV,
-              "rings": rings_out, "teams": hteams, "kf": kf}
+              "rings": rings_out, "teams": hteams, "kf": kf, "evacs": evacs}
     hb = json.dumps(header, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # mtime=0：gzip 头不留时间戳，否则重复运行字节不一致（幂等要求）
     blob = gzip.compress(struct.pack("<I", len(hb)) + hb + b"".join(blocks),

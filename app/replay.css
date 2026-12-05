@@ -239,6 +239,10 @@
 .kf-resp .kf-v{color:#47d7ac}
 .kf-elim{border-left-color:#8c2b2e}
 .kf-elim .kf-v{color:#e03a3e}
+.kf-evac{border-left-color:var(--warn)}
+.kf-evac .kf-v{color:var(--warn)}
+.kf-evac-no{border-left-color:var(--dim)}
+.kf-evac-no .kf-v{color:var(--dim)}
 
 /* ------------------------------------------------ player bar --- */
 #playerBar{
